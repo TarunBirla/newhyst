@@ -769,7 +769,7 @@ window.isFavorite     = @json(
             : 'Freshly prepared to order with authentic ingredients at true menu price.');
         setTxt('modalRating', ds.rating ? '★ ' + ds.rating : '');
         setTxt('modalQty', '1');
-        setTxt('modalAddLabel', (ds.hasCustom === 'true') ? 'Customise & Add' : 'Add to order');
+        setTxt('modalAddLabel', 'Add to order');
         setTxt('modalAddPrice', '£' + modalCurrentProductPrice.toFixed(2));
 
         const vegWrap = document.getElementById('modalVegWrap');

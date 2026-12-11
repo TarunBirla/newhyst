@@ -147,17 +147,10 @@
                         <input type="hidden" name="quantity" value="1" class="qtyInput">
                         <input type="hidden" name="variant_id" value="" class="variantId">
 
-                        @if($hasCustom)
-                            <button type="submit" onclick="event.stopPropagation()"
-                                    class="w-full rounded-full bg-light-primary text-light-on-primary py-gutter-xs px-gutter-sm text-center hover:bg-light-primary-container transition-colors">
-                                <span class="font-label text-label-md">Customize</span>
-                            </button>
-                        @else
-                            <button type="submit" onclick="event.stopPropagation()"
-                                    class="w-full rounded-full bg-light-surface-container-low border border-light-outline-variant py-gutter-xs px-gutter-sm text-center hover:bg-light-surface-container transition-colors">
-                                <span class="font-label text-label-md text-light-primary">+ Add</span>
-                            </button>
-                        @endif
+                        <button type="submit" onclick="event.stopPropagation()"
+                                class="w-full rounded-full bg-light-surface-container-low border border-light-outline-variant py-gutter-xs px-gutter-sm text-center hover:bg-light-surface-container transition-colors">
+                            <span class="font-label text-label-md text-light-primary">+ Add</span>
+                        </button>
                     </form>
                 @endif
             @endif
@@ -278,7 +271,7 @@
 
                         <button type="submit" onclick="event.stopPropagation()"
                                 class="w-full rounded-full bg-light-primary text-light-on-primary py-gutter-xs px-gutter-md hover:bg-light-primary-container transition-colors">
-                            <span class="font-label text-label-md">{{ $hasCustom ? 'Customize' : '+ Add £' . number_format($price, 2) }}</span>
+                            <span class="font-label text-label-md">+ Add £{{ number_format($price, 2) }}</span>
                         </button>
                     </form>
                 @endif
@@ -359,8 +352,8 @@
                         <input type="hidden" name="variant_id" value="" class="variantId">
 
                         <button type="submit" onclick="event.stopPropagation()"
-                                class="rounded-full {{ $hasCustom ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low border border-light-outline-variant text-light-primary hover:bg-light-surface-container' }} px-gutter-md py-gutter-xs transition-colors">
-                            <span class="font-label text-label-md">{{ $hasCustom ? 'Customize' : '+ Add' }}</span>
+                                class="rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary hover:bg-light-surface-container px-gutter-md py-gutter-xs transition-colors">
+                            <span class="font-label text-label-md">+ Add</span>
                         </button>
                     </form>
                 @endif
@@ -476,8 +469,8 @@
                         <input type="hidden" name="variant_id" value="" class="variantId">
 
                         <button type="submit" onclick="event.stopPropagation()"
-                                class="w-full rounded-full {{ $hasCustom ? 'bg-light-primary text-light-on-primary hover:bg-light-primary-container' : 'bg-light-surface-container-low border border-light-outline-variant text-light-primary hover:bg-light-surface-container' }} py-gutter-xs px-gutter-sm transition-colors">
-                            <span class="font-label text-label-md">{{ $hasCustom ? 'Customize' : '+ Add' }}</span>
+                                class="w-full rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary hover:bg-light-surface-container py-gutter-xs px-gutter-sm transition-colors">
+                            <span class="font-label text-label-md">+ Add</span>
                         </button>
                     </form>
                 @endif
