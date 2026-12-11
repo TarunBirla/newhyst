@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\PartnerRequestMail;
 
+use App\Models\CommunityPost;
 use App\Services\SEOService;
 
 class HomeController extends Controller
@@ -543,94 +544,93 @@ class HomeController extends Controller
     // }
     public function restaurantProducts(Request $request, $slug)
     {
-
-   
         $restaurant = Restaurant::with([
             'reviews',
             'banners' => function ($query) {
                 $query->where('status', 1);
-            }
+            },
+            'coupons',
+            'deliveryCharges',
         ])
         ->where('slug', $slug)
         ->firstOrFail();
-        // Visitor Log Save
 
         savePageVisit(
-    $request,
-    'Restaurant View',
-    $restaurant->id,
-    $restaurant->name
-);
-    
+            $request,
+            'Restaurant View',
+            $restaurant->id,
+            $restaurant->name
+        );
+
         $categories = Category::where('restaurant_id', $restaurant->id)
-                ->whereNull('parent_id')
-                ->orderByRaw('display_order IS NULL, display_order ASC')
-                ->orderBy('id', 'ASC')
-                ->get();
+            ->whereNull('parent_id')
+            ->orderByRaw('display_order IS NULL, display_order ASC')
+            ->orderBy('id', 'ASC')
+            ->get();
 
         $search = $request->search;
 
-       
-                $products = Product::with([
-                'allergies',
-                'dietaries',
-                'variants',
-                'addons'
-            ])
-            ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
-            ->select('products.*')
-            ->where('products.restaurant_id', $restaurant->id)
-            ->when($search, function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('products.name', 'LIKE', "%{$search}%")
-                    ->orWhere('products.description', 'LIKE', "%{$search}%");
-                });
-            })
-            ->orderByRaw('categories.display_order IS NULL')
-            ->orderBy('categories.display_order')
-            ->orderBy('products.id')
-            ->get();
+        $products = Product::with([
+            'category',
+            'allergies',
+            'dietaries',
+            'variants',
+            'addons'
+        ])
+        ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
+        ->select('products.*')
+        ->where('products.restaurant_id', $restaurant->id)
+        ->when($search, function ($query) use ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('products.name', 'LIKE', "%{$search}%")
+                  ->orWhere('products.description', 'LIKE', "%{$search}%");
+            });
+        })
+        ->orderByRaw('categories.display_order IS NULL')
+        ->orderBy('categories.display_order')
+        ->orderBy('products.id')
+        ->get();
 
         $offers = Offer::where('restaurant_id', $restaurant->id)
             ->where('is_active', 1)
             ->latest()
             ->get();
 
-        $eligibleOffer = null;
+        $eligibleOffer = $this->getEligibleOfferForRestaurant($restaurant->id);
 
-        if (auth()->check()) {
-
-            $completedOrder = Order::where('user_id', auth()->id())
-                ->where('restaurant_id', $restaurant->id)
-                ->whereIn('status', ['completed', 'delivered'])
-                ->latest()
-                ->first();
-
-            if ($completedOrder) {
-                $eligibleOffer = OrderOffer::active()
-                    ->where('restaurant_id', $restaurant->id)
-                    ->where('min_order_value', '<=', $completedOrder->total_amount)
-                    ->orderByDesc('value')
-                    ->first();
-            }
-        }
-
-       $isAdmin = auth()->check() &&
+        $isAdmin = auth()->check() &&
             in_array(auth()->user()->role, ['super_admin', 'restaurant_admin']);
 
         $seo = $this->seoService->generate('restaurant_show', ['restaurant' => $restaurant]);
+        $menuExtras = $this->buildRestaurantMenuExtras($restaurant);
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
-                'success' => true,
-                'html'    => view('front.partials.restaurant-products-grid', compact('products', 'isAdmin'))->render(),
-                'count'   => $products->count(),
+                'success'     => true,
+                'html'        => view('front.partials.restaurant-products-grid', [
+                    'products'   => $products,
+                    'categories' => $categories,
+                    'restaurant' => $restaurant,
+                    'isAdmin'    => $isAdmin,
+                    'mode'       => 'desktop',
+                ])->render(),
+                'mobile_html' => view('front.partials.restaurant-products-grid', [
+                    'products'   => $products,
+                    'categories' => $categories,
+                    'restaurant' => $restaurant,
+                    'isAdmin'    => $isAdmin,
+                    'mode'       => 'mobile',
+                ])->render(),
+                'count'       => $products->count(),
             ]);
         }
 
         return view(
             'front.restaurant-productsnew',
-            compact('restaurant', 'products', 'categories', 'offers', 'eligibleOffer', 'search', 'isAdmin', 'seo')
+            array_merge(
+                compact('restaurant', 'products', 'categories', 'offers', 'eligibleOffer', 'search', 'isAdmin', 'seo'),
+                $menuExtras
+            )
         );
     }
     // public function restaurantCategoryProducts(
@@ -731,66 +731,132 @@ class HomeController extends Controller
     // }
 
     public function restaurantCategoryProducts(Request $request, $slug, $categorySlug)
-{
-    $restaurant = Restaurant::where('slug', $slug)->firstOrFail();
-
-    $category = Category::where('slug', $categorySlug)
-        ->where('restaurant_id', $restaurant->id)
+    {
+        $restaurant = Restaurant::with([
+            'reviews',
+            'banners' => function ($query) {
+                $query->where('status', 1);
+            },
+            'coupons',
+            'deliveryCharges',
+        ])
+        ->where('slug', $slug)
         ->firstOrFail();
 
-    $categories = Category::where('restaurant_id', $restaurant->id)
-        ->whereNull('parent_id')
-        ->orderByRaw('display_order IS NULL, display_order ASC')
-        ->orderBy('id', 'ASC')
-        ->get();
-
-    $search = $request->search;
-
-    $products = Product::with(['allergies', 'dietaries', 'variants', 'addons'])
-        ->where('restaurant_id', $restaurant->id)
-        ->where('category_id', $category->id)
-        ->when($search, function ($query) use ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'LIKE', "%{$search}%")
-                  ->orWhere('description', 'LIKE', "%{$search}%");
-            });
-        })
-        ->latest()
-        ->get();
-
-    $isAdmin = auth()->check() &&
-        in_array(auth()->user()->role, ['super_admin', 'restaurant_admin']);
-
-    $eligibleOffer = null;
-    if (auth()->check()) {
-        $completedOrder = Order::where('user_id', auth()->id())
+        $category = Category::where('slug', $categorySlug)
             ->where('restaurant_id', $restaurant->id)
+            ->firstOrFail();
+
+        $categories = Category::where('restaurant_id', $restaurant->id)
+            ->whereNull('parent_id')
+            ->orderByRaw('display_order IS NULL, display_order ASC')
+            ->orderBy('id', 'ASC')
+            ->get();
+
+        $search = $request->search;
+
+        $products = Product::with(['category', 'allergies', 'dietaries', 'variants', 'addons'])
+            ->where('restaurant_id', $restaurant->id)
+            ->where('category_id', $category->id)
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%")
+                      ->orWhere('description', 'LIKE', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->get();
+
+        $offers = Offer::where('restaurant_id', $restaurant->id)
+            ->where('is_active', 1)
+            ->latest()
+            ->get();
+
+        $isAdmin = auth()->check() &&
+            in_array(auth()->user()->role, ['super_admin', 'restaurant_admin']);
+
+        $eligibleOffer = $this->getEligibleOfferForRestaurant($restaurant->id);
+        $seo = $this->seoService->generate('restaurant_show', ['restaurant' => $restaurant]);
+        $menuExtras = $this->buildRestaurantMenuExtras($restaurant);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success'     => true,
+                'html'        => view('front.partials.restaurant-products-grid', [
+                    'products'   => $products,
+                    'categories' => $categories,
+                    'restaurant' => $restaurant,
+                    'isAdmin'    => $isAdmin,
+                    'mode'       => 'desktop',
+                ])->render(),
+                'mobile_html' => view('front.partials.restaurant-products-grid', [
+                    'products'   => $products,
+                    'categories' => $categories,
+                    'restaurant' => $restaurant,
+                    'isAdmin'    => $isAdmin,
+                    'mode'       => 'mobile',
+                ])->render(),
+                'count'       => $products->count(),
+            ]);
+        }
+
+        return view(
+            'front.restaurant-productsnew',
+            array_merge(
+                compact('restaurant', 'products', 'categories', 'category', 'offers', 'eligibleOffer', 'search', 'isAdmin', 'seo'),
+                $menuExtras
+            )
+        );
+    }
+
+    private function getEligibleOfferForRestaurant(int $restaurantId): ?OrderOffer
+    {
+        if (!auth()->check()) {
+            return null;
+        }
+
+        $completedOrder = Order::where('user_id', auth()->id())
+            ->where('restaurant_id', $restaurantId)
             ->whereIn('status', ['completed', 'delivered'])
             ->latest()
             ->first();
 
-        if ($completedOrder) {
-            $eligibleOffer = OrderOffer::active()
-                ->where('restaurant_id', $restaurant->id)
-                ->where('min_order_value', '<=', $completedOrder->total_amount)
-                ->orderByDesc('value')
-                ->first();
+        if (!$completedOrder) {
+            return null;
         }
+
+        return OrderOffer::active()
+            ->where('restaurant_id', $restaurantId)
+            ->where('min_order_value', '<=', $completedOrder->total_amount)
+            ->orderByDesc('value')
+            ->first();
     }
 
-    if ($request->ajax() || $request->wantsJson()) {
-        return response()->json([
-            'success' => true,
-            'html'    => view('front.partials.restaurant-products-grid', compact('products', 'isAdmin'))->render(),
-            'count'   => $products->count(),
-        ]);
-    }
+    private function buildRestaurantMenuExtras(Restaurant $restaurant): array
+    {
+        $foodieCirclePosts = CommunityPost::with('user')
+            ->where('restaurant_id', $restaurant->id)
+            ->latest()
+            ->take(12)
+            ->get();
 
-    return view(
-        'front.restaurant-productsnew',
-        compact('restaurant', 'products', 'categories', 'category', 'eligibleOffer', 'isAdmin')
-    );
-}
+        $recentOrdersCount = Order::where('restaurant_id', $restaurant->id)
+            ->where('created_at', '>=', now()->subDays(30))
+            ->count();
+
+        $deliveryFee = (float) ($restaurant->delivery_fee
+            ?? optional($restaurant->deliveryCharges->first())->delivery_charge
+            ?? 1.99);
+
+        $activeCoupons = $restaurant->coupons->filter(function ($coupon) {
+            $statusOk = !isset($coupon->status) || (bool) $coupon->status;
+            $notStarted = $coupon->starts_at && $coupon->starts_at->isFuture();
+            $expired = $coupon->expires_at && $coupon->expires_at->isPast();
+            return $statusOk && !$notStarted && !$expired;
+        })->values();
+
+        return compact('foodieCirclePosts', 'recentOrdersCount', 'deliveryFee', 'activeCoupons');
+    }
 
     public function becomePartnerPage()
     {
