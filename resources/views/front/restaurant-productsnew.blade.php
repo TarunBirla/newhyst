@@ -1675,7 +1675,7 @@
 <div class="res-welcome-marquee-wrapper" title="Chef's Welcome Message">
     <div class="res-welcome-marquee-badge">
         <span class="res-marquee-icon">✨</span>
-        <span>Welcome</span>
+        <span>Welcome 000</span>
     </div>
     <div class="res-welcome-marquee-track-container">
         <div class="res-welcome-marquee-content">
