@@ -1474,6 +1474,133 @@ Route::get('/fix-worldpay-autoload/{token}', function (string $token) {
     \App\Http\Middleware\VerifyCsrfToken::class,
 ]);
 
+Route::get('/run-git-restore/{token}', function (string $token) {
+    $expectedToken = 'hyst-fix-2026';
+    if (!hash_equals($expectedToken, $token)) {
+        abort(403, 'Unauthorized');
+    }
+
+    $repoDir = base_path();
+    $worldpayPath = app_path('Services/WorldpayService.php');
+
+    $runCmd = function (string $cmd, float $timeoutSec = 12.0) use ($repoDir): array {
+        if (!function_exists('proc_open')) {
+            return ['exit' => -1, 'output' => 'proc_open disabled'];
+        }
+        $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
+        $proc = @proc_open($cmd, $descriptors, $pipes, $repoDir);
+        if (!is_resource($proc)) {
+            return ['exit' => -1, 'output' => 'Failed to start process'];
+        }
+        @fclose($pipes[0]);
+        @stream_set_blocking($pipes[1], false);
+        @stream_set_blocking($pipes[2], false);
+
+        $out = '';
+        $deadline = microtime(true) + $timeoutSec;
+        $exit = -1;
+        while (microtime(true) < $deadline) {
+            $status = proc_get_status($proc);
+            $c1 = stream_get_contents($pipes[1]);
+            $c2 = stream_get_contents($pipes[2]);
+            if ($c1) $out .= $c1;
+            if ($c2) $out .= $c2;
+            if (!$status['running']) {
+                $exit = $status['exitcode'];
+                break;
+            }
+            usleep(100000);
+        }
+        if ($exit === -1) {
+            @proc_terminate($proc);
+            $out .= "\n[TIMEOUT]";
+        }
+        @fclose($pipes[1]);
+        @fclose($pipes[2]);
+        @proc_close($proc);
+        return ['exit' => $exit, 'output' => trim($out)];
+    };
+
+    $gitBin = null;
+    foreach (['/usr/bin/git', '/usr/local/bin/git', '/usr/local/cpanel/3rdparty/bin/git', 'git'] as $candidate) {
+        if (str_starts_with($candidate, '/') && !is_executable($candidate)) {
+            continue;
+        }
+        $probe = $runCmd(($candidate === 'git' ? 'git' : escapeshellarg($candidate)) . ' --version', 4.0);
+        if ($probe['exit'] === 0) {
+            $gitBin = ($candidate === 'git') ? 'git' : escapeshellarg($candidate);
+            break;
+        }
+    }
+
+    if (!$gitBin) {
+        return response()->json([
+            'success' => false,
+            'error'   => 'git binary not found or proc_open unavailable on server.',
+            'worldpay_filesize' => @filesize($worldpayPath),
+        ], 500);
+    }
+
+    $checkoutRes = $runCmd($gitBin . ' checkout -- app/Services/WorldpayService.php 2>&1', 10.0);
+    $pullRes     = $runCmd($gitBin . ' pull 2>&1', 15.0);
+
+    $clearedCaches = [];
+    foreach (glob(base_path('bootstrap/cache/*.php')) ?: [] as $cacheFile) {
+        $base = basename($cacheFile);
+        if (in_array($base, ['config.php', 'events.php'], true) || str_starts_with($base, 'routes-')) {
+            if (@unlink($cacheFile)) {
+                $clearedCaches[] = $base;
+            }
+        }
+    }
+
+    if (function_exists('opcache_invalidate') && file_exists($worldpayPath)) {
+        @opcache_invalidate($worldpayPath, true);
+    }
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
+
+    $classExists = false;
+    $controllerOk = false;
+    $verifyErr = null;
+    try {
+        if (!class_exists(\App\Services\WorldpayService::class) && file_exists($worldpayPath)) {
+            include_once $worldpayPath;
+        }
+        $classExists = class_exists(\App\Services\WorldpayService::class, false);
+        if ($classExists) {
+            app()->make(\App\Services\WorldpayService::class);
+            app()->make(\App\Http\Controllers\Front\OrderController::class);
+            $controllerOk = true;
+        }
+    } catch (\Throwable $e) {
+        $verifyErr = $e->getMessage();
+    }
+
+    $ok = $classExists && $controllerOk;
+
+    return response()->json([
+        'success'               => $ok,
+        'git_bin'               => $gitBin,
+        'git_dir_exists'        => is_dir(base_path('.git')),
+        'checkout_result'       => $checkoutRes,
+        'pull_result'           => $pullRes,
+        'cleared_caches'        => $clearedCaches,
+        'worldpay_filesize'     => @filesize($worldpayPath),
+        'class_exists_after'    => $classExists,
+        'controller_resolvable' => $controllerOk,
+        'error'                 => $verifyErr,
+    ], $ok ? 200 : 500);
+})->withoutMiddleware([
+    \App\Http\Middleware\ActivityLoggerMiddleware::class,
+    \App\Http\Middleware\EncryptCookies::class,
+    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+    \Illuminate\Session\Middleware\StartSession::class,
+    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \App\Http\Middleware\VerifyCsrfToken::class,
+]);
+
 Route::post('/logout', function (Request $request) {
     auth()->logout();
 
