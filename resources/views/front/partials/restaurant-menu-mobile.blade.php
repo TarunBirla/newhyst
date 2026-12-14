@@ -109,10 +109,6 @@
                             <span class="font-mono text-mono-md text-light-on-surface tabular-nums">{{ $ratingText }} ★ ({{ $reviewsCount }})</span>
                             <span id="mobileMetricDelivery" class="font-body text-body-sm text-light-on-surface-variant">• {{ $deliveryLabel }} £{{ number_format($deliveryFee, 2) }}</span>
                         </div>
-                        <button id="fulfilment-toggle-mobile" type="button" onclick="toggleFulfilmentMode()"
-                                class="rounded-full bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-xs">
-                            <span id="fulfilment-label-mobile" class="font-label text-label-md text-light-primary">Delivery</span>
-                        </button>
                     </div>
 
                     <a href="{{ route('front.community.index') }}" class="flex items-center gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant/60 no-underline">

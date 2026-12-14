@@ -317,20 +317,6 @@
                     </span>
                 </div>
 
-                {{-- Delivery / Pickup Toggle --}}
-                <div class="grid grid-cols-2 gap-gutter-xs rounded-full bg-light-surface-container-low p-1 border border-light-outline-variant">
-                    <button type="button" onclick="setFulfilmentMode('delivery')"
-                            class="fulfilment-btn-delivery rounded-full py-gutter-xs px-gutter-md font-label text-label-md bg-light-primary text-light-on-primary transition-colors inline-flex items-center justify-center gap-1.5">
-                        <span class="material-symbols-outlined text-body-md" aria-hidden="true">directions_bike</span>
-                        <span>Delivery</span>
-                    </button>
-                    <button type="button" onclick="setFulfilmentMode('pickup')"
-                            class="fulfilment-btn-pickup rounded-full py-gutter-xs px-gutter-md font-label text-label-md text-light-on-surface-variant transition-colors inline-flex items-center justify-center gap-1.5">
-                        <span class="material-symbols-outlined text-body-md" aria-hidden="true">storefront</span>
-                        <span>Pickup</span>
-                    </button>
-                </div>
-
                 {{-- Empty State --}}
                 <div id="cartEmptyStateDesktop" class="py-8 flex flex-col items-center justify-center text-center gap-gutter-sm">
                     <div class="w-16 h-16 rounded-full bg-light-surface-container-low flex items-center justify-center text-light-on-surface-variant">
