@@ -9,8 +9,11 @@
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.hyst-home h1, .hyst-home h2, .hyst-home h3, .hyst-home p { margin: 0; }
-.hyst-home h2 {
+.hyst-home h1:not(.hyst-discovery-section h1),
+.hyst-home h2:not(.hyst-discovery-section h2),
+.hyst-home h3:not(.hyst-discovery-section h3),
+.hyst-home p:not(.hyst-discovery-section p) { margin: 0; }
+.hyst-home h2:not(.hyst-discovery-section h2) {
     font-size: 26px;
     font-weight: 800;
     letter-spacing: -.02em;
@@ -211,7 +214,7 @@
 .hyst-home .badge.b svg { color: var(--brand); }
 
 /* Sections */
-.hyst-home section { padding-top: 36px; }
+.hyst-home section:not(.hyst-discovery-section section) { padding-top: 36px; }
 .hyst-home .sh {
     display: flex;
     align-items: flex-end;
@@ -717,7 +720,7 @@
     .hyst-home .pc img { width: 100%; height: 180px; }
     .hyst-home .ap { flex-direction: column; align-items: flex-start; }
     .hyst-home .ob { flex-direction: column; align-items: flex-start; }
-    .hyst-home h2 { font-size: 23px; }
+    .hyst-home h2:not(.hyst-discovery-section h2) { font-size: 23px; }
     .hyst-home .btn { min-height: 44px; }
     .hyst-home .srch .btn { flex: 1; }
 }
@@ -775,294 +778,237 @@
         </div>
     </div>
 
-    {{-- CUISINES / CATEGORIES --}}
-    <section id="cuisines">
-        <div class="w">
-            <div class="sh">
-                <h2>What are you craving today?</h2>
-                <div class="arrows">
-                    <button type="button" aria-label="Previous" id="cp">‹</button>
-                    <button type="button" aria-label="Next" id="cn">›</button>
-                </div>
-            </div>
-
-            <div class="cats" id="cats">
-                @foreach($categories as $category)
-                    @php
-                        $imagePath = public_path($category->image);
-                        $catImg = file_exists($imagePath)
-                            ? asset($category->image)
-                            : asset('restaurant/' . $category->image);
-                    @endphp
-                    <button type="button"
-                            class="cat home-cat-btn"
-                            data-cat-id="{{ $category->id }}"
-                            data-cat-name="{{ strtolower($category->name) }}">
-                        <img src="{{ $catImg }}" alt="{{ $category->name }}" loading="lazy">
-                        <span>{{ $category->name }}</span>
-                    </button>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    {{-- Temporarily commented out: NATIVE AD UNIT: UK FOOTBALL FESTIVAL & HYST FANTASY XI
-    @php
-        try {
-            $bannerPlayers = \App\Models\PlayerCatalogue::where('is_active', 1)
-                ->orderBy('overall_rating', 'desc')
-                ->take(3)
-                ->get();
-        } catch (\Throwable $e) {
-            $bannerPlayers = collect();
+    {{-- ════════════════════════════════════════════════════════════════
+         SECTIONS 2 & 3: NEW DESKTOP + MOBILE DISCOVERY & LOCAL GEMS UI
+         ════════════════════════════════════════════════════════════════ --}}
+    <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'spiced-crimson': '#B8292F',
+            'cardamom-gold': '#D99B26',
+            'success': '#1F7A4C',
+            'on-success': '#FFFFFF',
+            'success-container': '#D3F4E0',
+            'on-success-container': '#0B3D22',
+            'light-primary': '#950A1A',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#B8292F',
+            'light-on-primary-container': '#FFD3D0',
+            'light-secondary': '#7F5700',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#FDBA45',
+            'light-on-secondary-container': '#6F4B00',
+            'light-tertiary': '#005161',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#006B7F',
+            'light-on-tertiary-container': '#9EE9FF',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#FDF9F4',
+            'light-on-background': '#1C1C19',
+            'light-surface': '#FDF9F4',
+            'light-surface-dim': '#DDD9D5',
+            'light-surface-bright': '#FDF9F4',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F7F3EE',
+            'light-surface-container': '#F1EDE8',
+            'light-surface-container-high': '#EBE8E3',
+            'light-surface-container-highest': '#E6E2DD',
+            'light-on-surface': '#1C1C19',
+            'light-surface-variant': '#FFDAD7',
+            'light-on-surface-variant': '#5A403F',
+            'light-outline': '#8E706E',
+            'light-outline-variant': '#E2BEBC',
+            'light-inverse-surface': '#31302D',
+            'light-inverse-on-surface': '#F4F0EB',
+            'light-inverse-primary': '#FFB3AF',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '12px',
+            'md': '16px',
+            'lg': '20px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '20px',
+            'section': '24px',
+            'page-margin': '16px',
+          },
+          fontFamily: {
+            'display': ['"Outfit"', 'sans-serif'],
+            'headline': ['"Outfit"', 'sans-serif'],
+            'title': ['"Outfit"', 'sans-serif'],
+            'body': ['"Work Sans"', 'sans-serif'],
+            'label': ['"Work Sans"', 'sans-serif'],
+            'mono': ['"Chivo Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '800' }],
+            'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'title-lg': ['18px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+            'mono-md': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+          },
+          transitionDuration: {
+            'state-change': '100ms',
+            'surface-enter': '250ms',
+            'surface-exit': '150ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Work+Sans:wght@400;500;600&family=Chivo+Mono:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+    <style>
+        .hyst-discovery-section .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
         }
-    @endphp
-    <div id="hyst-matchday-native-ad" class="w" style="margin-top: 18px; margin-bottom: 6px;">
-        <div style="
-            position: relative;
-            background: linear-gradient(90deg, #FFFFFF 0%, #FFFDF9 60%, #FFF7ED 100%);
-            border: 1px solid #EAE6DE;
-            border-left: 4px solid #C25A2A;
-            border-radius: 14px;
-            padding: 12px 16px 12px 18px;
-            display: flex;
+        .hyst-discovery-section .no-scrollbar::-webkit-scrollbar { display: none; }
+        .hyst-discovery-section .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .hyst-discovery-section .home-cat-btn.active {
+            border-color: #950A1A !important;
+            background: #950A1A !important;
+        }
+        .hyst-discovery-section .home-cat-btn.active span {
+            color: #FFFFFF !important;
+        }
+        .hyst-discovery-section .filter-bar {
+            display: none;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            box-shadow: 0 2px 10px rgba(13,13,13,0.04);
-            flex-wrap: wrap;
-            transition: all .2s;
-        ">
-            <!-- Left Info & Player Face Stack -->
-            <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 280px;">
-                <!-- Overlapping England Star Avatars (Dynamic from PlayerCatalogue) -->
-                <div style="display: flex; align-items: center; flex-shrink: 0;">
-                    @forelse($bannerPlayers as $bIdx => $bp)
-                        <div style="
-                            width: 42px; 
-                            height: 42px; 
-                            border-radius: 50%; 
-                            border: 2px solid #fff; 
-                            background: {{ $bIdx === 0 ? '#0A192F' : ($bIdx === 1 ? '#0F2746' : '#16365C') }}; 
-                            overflow: hidden; 
-                            {{ $bIdx > 0 ? 'margin-left: -14px;' : '' }} 
-                            box-shadow: 0 2px 6px rgba(0,0,0,0.15); 
-                            z-index: {{ 3 - $bIdx }};
-                        " title="{{ $bp->name }} ({{ $bp->overall_rating }})">
-                            <img src="{{ $bp->image_url }}" 
-                                 alt="{{ $bp->name }}" 
-                                 style="width: 100%; height: 100%; object-fit: cover;" 
-                                 onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($bp->name) }}&background=C25A2A&color=fff&size=100';">
-                        </div>
-                    @empty
-                        <div style="width: 42px; height: 42px; border-radius: 50%; border: 2px solid #fff; background: #C25A2A; overflow: hidden; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:12px;">
-                            XI
-                        </div>
-                    @endforelse
-                </div>
+            gap: 12px;
+        }
+        .hyst-discovery-section .filter-bar.active {
+            display: flex;
+        }
+    </style>
 
-                <!-- Text Copy -->
+    @php
+        $hystPct              = \App\Models\ProductCharge::getActivePercentage();
+        $productsByRestaurant = ($products ?? collect())->groupBy('restaurant_id');
+        $openRestaurantIds    = $restaurants->filter(fn($r) => (bool) ($r->is_open ?? true))->pluck('id')->all();
+
+        $featuredProduct = ($products ?? collect())
+            ->filter(fn($p) => in_array($p->restaurant_id, $openRestaurantIds) && !empty($p->image))
+            ->sortByDesc(fn($p) => (!empty($p->is_todays_special) ? 2 : 0) + (!empty($p->is_restaurant_special) ? 1 : 0))
+            ->first()
+            ?? ($products ?? collect())->first();
+
+        $featuredRest          = $featuredProduct ? $restaurants->firstWhere('id', $featuredProduct->restaurant_id) : $restaurants->first();
+        $featuredDishName      = $featuredProduct->name ?? ($featuredRest->name ?? 'House Special');
+        $featuredRawPrice      = (float) ($featuredProduct->price ?? 11.50);
+        $featuredDishPrice     = $hystPct > 0 ? round($featuredRawPrice + ($featuredRawPrice * $hystPct / 100), 2) : $featuredRawPrice;
+        $featuredDishAppPrice  = round($featuredDishPrice * 1.28, 2);
+        $featuredDishSave      = max(0, round($featuredDishAppPrice - $featuredDishPrice, 2));
+        $featuredDishImg       = !empty($featuredProduct?->image)
+            ? config('services.google_drive.image_url') . $featuredProduct->image
+            : ($featuredRest && $featuredRest->image ? asset('storage/' . $featuredRest->image) : asset('images/home/hero-food.jpg'));
+        $featuredRestName      = $featuredRest->name ?? 'HYST Kitchen';
+        $featuredRestTime      = $featuredRest->delivery_time ?? '20–30 min';
+        $featuredRestUrl       = $featuredRest ? url('/restaurant/' . $featuredRest->slug) : '#restaurants';
+
+        $under10KitchenCount = $restaurants->filter(function ($r) use ($productsByRestaurant, $hystPct) {
+            return $productsByRestaurant->get($r->id, collect())->contains(function ($p) use ($hystPct) {
+                $pr = $hystPct > 0 ? ($p->price + ($p->price * $hystPct / 100)) : $p->price;
+                return $pr > 0 && $pr <= 10;
+            });
+        })->count();
+
+        $under10Prod     = ($products ?? collect())->first(fn($p) => !empty($p->image) && $p->price > 0 && $p->price <= 10);
+        $quickCraving1Img = $under10Prod
+            ? config('services.google_drive.image_url') . $under10Prod->image
+            : asset('images/home/hero-food.jpg');
+
+        $quickCraving2Cat = $categories->first(fn($c) => preg_match('/chaat|indian|street|biryani|dosa/i', $c->name))
+            ?? $categories->first();
+        $quickCraving2Title = $quickCraving2Cat ? $quickCraving2Cat->name : 'Halal Kitchens';
+        $quickCraving2Sub   = $quickCraving2Cat ? 'True menu prices' : 'Verified local spots';
+        $quickCraving2Img   = asset('images/home/hero-food.jpg');
+        if ($quickCraving2Cat && !empty($quickCraving2Cat->image)) {
+            $qcPath = public_path($quickCraving2Cat->image);
+            $quickCraving2Img = file_exists($qcPath) ? asset($quickCraving2Cat->image) : asset('restaurant/' . $quickCraving2Cat->image);
+        }
+    @endphp
+
+    @include('front.partials.home-discovery-desktop')
+    @include('front.partials.home-discovery-mobile')
+
+    {{-- Interactive Price-Comparison Modal / Drawer --}}
+    <div id="home-compare-drawer" class="hidden hyst-discovery-section fixed inset-0 z-[120] bg-light-inverse-surface/60 backdrop-blur-sm flex items-end lg:items-center justify-center lg:p-gutter-xl" onclick="if(event.target === this) closeHomeCompareDrawer()">
+        <div role="dialog" aria-modal="true" aria-labelledby="home-compare-title"
+             class="w-full max-w-md lg:max-w-lg rounded-t-xl lg:rounded-xl bg-light-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-lg border-t lg:border border-light-outline-variant shadow-2xl">
+            <div class="flex items-center justify-between">
                 <div>
-                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 2px;">
-                        <span style="font-size: 9.5px; font-weight: 800; color: #8C8C8C; text-transform: uppercase; letter-spacing: .06em; background: #F3F1EC; padding: 1px 6px; border-radius: 4px;">
-                            Ad &bull; Hyst Sports
-                        </span>
-                        <span style="font-size: 11px; font-weight: 700; color: #C25A2A; display: inline-flex; align-items: center; gap: 4px;">
-                            <span>🏴󠁧󠁢󠁥󠁮󠁧󠁿</span> UK Football Festival Live
-                        </span>
-                    </div>
-                    <div style="font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700; color: #0D0D0D; line-height: 1.2;">
-                        Build Your England Fantasy XI &amp; Challenge Friends
-                    </div>
-                    <div style="font-size: 11.5px; color: #666; margin-top: 1px;">
-                        Unlock England stars with every food order &bull; Back your players &bull; 100% Free to Play
-                    </div>
+                    <span class="font-label text-label-md text-success uppercase">0% Commission Breakdown</span>
+                    <h2 id="home-compare-title" class="font-headline text-headline-md text-light-on-surface">Why HYST costs less</h2>
                 </div>
-            </div>
-
-            <!-- Right CTAs & Dismiss -->
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <a href="{{ route('matchday.index') }}" 
-                   style="
-                       display: inline-flex;
-                       align-items: center;
-                       gap: 6px;
-                       background: #C25A2A;
-                       color: #ffffff;
-                       padding: 8px 18px;
-                       border-radius: 10px;
-                       font-family: 'Poppins', sans-serif;
-                       font-size: 12.5px;
-                       font-weight: 700;
-                       text-decoration: none;
-                       box-shadow: 0 2px 8px rgba(194,90,42,0.25);
-                       transition: background .15s, transform .15s;
-                   "
-                   onmouseover="this.style.background='#A6461D'; this.style.transform='translateY(-1px)';"
-                   onmouseout="this.style.background='#C25A2A'; this.style.transform='translateY(0)';"
-                >
-                    <span>Play Fantasy XI</span>
-                    <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                    </svg>
-                </a>
-
-                <!-- Dismiss Button -->
-                <button type="button" 
-                        onclick="dismissHystMatchdayAd()" 
-                        style="
-                            background: transparent;
-                            border: none;
-                            color: #9CA3AF;
-                            font-size: 18px;
-                            line-height: 1;
-                            cursor: pointer;
-                            padding: 4px;
-                            border-radius: 6px;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                        "
-                        title="Dismiss Ad"
-                        aria-label="Dismiss Ad">
-                    &times;
+                <button type="button" onclick="closeHomeCompareDrawer()" aria-label="Close comparison"
+                        class="w-9 h-9 rounded-full bg-light-surface-container-low flex items-center justify-center text-light-on-surface hover:bg-light-surface-container">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
                 </button>
             </div>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+                <div class="rounded-lg bg-success-container p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-on-success-container">HYST Direct</span>
+                    <span class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-success-container tabular-nums">£{{ number_format($featuredDishPrice + 1.99, 2) }}</span>
+                    <span class="font-body text-body-sm text-on-success-container">True menu £{{ number_format($featuredDishPrice, 2) }} + £1.99 delivery • £0 fee</span>
+                </div>
+                <div class="rounded-lg bg-light-surface-container p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-light-on-surface-variant">Other Apps</span>
+                    <span class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface-variant line-through tabular-nums">£{{ number_format($featuredDishAppPrice + 2.49 + 1.95, 2) }}</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant">+28% menu markup + delivery &amp; service fees</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-light-on-surface-variant border-t border-light-outline-variant pt-gutter-md">
+                <span class="font-body text-body-sm">Delivered by Uber Direct • Secured by Worldpay</span>
+                <span class="font-mono text-mono-md text-success tabular-nums">
+                    Save £{{ number_format(max(0, ($featuredDishAppPrice + 2.49 + 1.95) - ($featuredDishPrice + 1.99)), 2) }}
+                </span>
+            </div>
+
+            <a href="{{ $featuredRestUrl }}" onclick="closeHomeCompareDrawer()"
+               class="w-full rounded-full bg-light-primary text-light-on-primary py-gutter-md font-label text-center no-underline hover:bg-light-primary-container transition-colors">
+                <span class="text-label-lg">Order from {{ $featuredRestName }} at menu price</span>
+            </a>
         </div>
     </div>
-
-    <script>
-        function dismissHystMatchdayAd() {
-            const ad = document.getElementById('hyst-matchday-native-ad');
-            if (ad) ad.style.display = 'none';
-            try { sessionStorage.setItem('hyst_matchday_ad_dismissed', '1'); } catch(e){}
-        }
-        (function() {
-            try {
-                if (sessionStorage.getItem('hyst_matchday_ad_dismissed') === '1') {
-                    const ad = document.getElementById('hyst-matchday-native-ad');
-                    if (ad) ad.style.display = 'none';
-                }
-            } catch(e){}
-        })();
-    </script>
-    --}}
-
-    {{-- RESTAURANTS YOU'LL LOVE --}}
-    <section id="restaurants">
-        <div class="w">
-            <div class="sh">
-                <div>
-                    <h2>Restaurants You'll Love</h2>
-                    <p class="sub">Discover the best food from restaurants around you.</p>
-                </div>
-            </div>
-
-            <div id="activeFilterBar" class="filter-bar">
-                <span id="activeFilterText">Showing matching restaurants</span>
-                <button type="button" id="clearFilterBtn" class="filter-clear">Clear filter</button>
-            </div>
-
-            <div class="grid3" id="homeRestaurantGrid">
-                @forelse($restaurants as $rIdx => $restaurant)
-                    @php
-                        $avgRating = $restaurant->reviews ? ($restaurant->reviews->avg('rating') ?? 0) : 0;
-                        $isFav = in_array($restaurant->id, $favoriteIds ?? []);
-                        $restImg = $restaurant->image
-                            ? asset('storage/' . $restaurant->image)
-                            : asset('images/home/hero-food.jpg');
-                        $dietaryList = is_array($restaurant->dietary_categories) ? $restaurant->dietary_categories : [];
-                        $catIds = is_array($restaurant->category_ids) ? $restaurant->category_ids : [];
-                        $metaParts = array_filter([
-                            $restaurant->location,
-                            ...array_map(fn($d) => ucfirst($d), $dietaryList),
-                        ]);
-                        $metaText = !empty($metaParts) ? implode(' · ', array_slice($metaParts, 0, 3)) : 'Local Kitchen';
-                    @endphp
-                    <article class="rc home-rest-card"
-                             style="{{ $rIdx >= 9 ? 'display:none;' : '' }}"
-                             data-id="{{ $restaurant->id }}"
-                             data-slug="{{ $restaurant->slug }}"
-                             data-name="{{ strtolower($restaurant->name) }}"
-                             data-location="{{ strtolower($restaurant->location ?? '') }}"
-                             data-postcode="{{ strtolower($restaurant->postcode ?? '') }}"
-                             data-categories="{{ implode(',', $catIds) }}"
-                             data-dietary="{{ strtolower(implode(',', $dietaryList)) }}"
-                             data-initial-hidden="{{ $rIdx >= 9 ? '1' : '0' }}">
-                        <div class="cov">
-                            <a href="{{ $restaurant->is_open ? url('/restaurant/' . $restaurant->slug) : 'javascript:void(0)' }}"
-                               style="{{ $restaurant->is_open ? '' : 'cursor:not-allowed;' }}">
-                                <img src="{{ $restImg }}" alt="{{ $restaurant->name }}" loading="lazy">
-                            </a>
-                            <button type="button"
-                                    class="heart home-fav-btn"
-                                    data-restaurant-id="{{ $restaurant->id }}"
-                                    aria-pressed="{{ $isFav ? 'true' : 'false' }}"
-                                    aria-label="Favourite {{ $restaurant->name }}">
-                                <svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px">
-                                    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/>
-                                </svg>
-                            </button>
-                            <div class="lgo">{{ strtoupper(substr($restaurant->name, 0, 1)) }}</div>
-                        </div>
-
-                        <a class="rb"
-                           href="{{ $restaurant->is_open ? url('/restaurant/' . $restaurant->slug) : 'javascript:void(0)' }}"
-                           style="{{ $restaurant->is_open ? '' : 'cursor:not-allowed;opacity:0.8;' }}">
-                            <span class="st {{ $restaurant->is_open ? '' : 'closed' }}">
-                                {{ $restaurant->is_open ? 'Open' : 'Closed' }}
-                            </span>
-                            <h3>{{ $restaurant->name }}</h3>
-                            <div class="rt">
-                                <svg class="i" viewBox="0 0 24 24">
-                                    <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>
-                                </svg>
-                                {{ $avgRating > 0 ? number_format($avgRating, 1) : 'New' }}
-                            </div>
-                            <div class="mt">{{ $metaText }}</div>
-                            <div class="mt2">
-                                <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px">
-                                    <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
-                                </svg>
-                                {{ $restaurant->today_hours_text ?: 'Fast delivery' }}
-                            </div>
-                            @if($restaurant->featuredOffer)
-                                <span class="off">
-                                    <svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px">
-                                        <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z"/>
-                                        <circle cx="7" cy="7" r="1"/>
-                                    </svg>
-                                    @if($restaurant->featuredOffer->value_type == 'percent')
-                                        {{ $restaurant->featuredOffer->value }}% OFF — {{ Str::limit($restaurant->featuredOffer->title, 24) }}
-                                    @else
-                                        £{{ $restaurant->featuredOffer->value }} OFF — {{ Str::limit($restaurant->featuredOffer->title, 24) }}
-                                    @endif
-                                </span>
-                            @endif
-                        </a>
-                    </article>
-                @empty
-                    <div class="empty-box">
-                        <h3>No Restaurants Found</h3>
-                        <p class="sub">Local restaurants will appear here soon.</p>
-                    </div>
-                @endforelse
-
-                <div id="homeNoMatch" class="empty-box" style="display:none;">
-                    <h3>No restaurants match your search</h3>
-                    <p class="sub">Try a different postcode, restaurant name, or cuisine.</p>
-                </div>
-            </div>
-
-            @php $totalRestCount = $restaurants->count(); @endphp
-            <div id="homeLoadMoreContainer" style="{{ $totalRestCount > 9 ? '' : 'display:none;' }} text-align:center; margin-top:32px;">
-                <button id="homeLoadMoreBtn" type="button" class="btn-load-more">
-                    <span>View All Restaurants ({{ max(0, $totalRestCount - 9) }} more)</span>
-                    <svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;transition:transform .2s ease"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-            </div>
-        </div>
-    </section>
 
     {{-- POPULAR NEAR YOU --}}
     <section id="homePopularSection">
@@ -1354,45 +1300,53 @@
 </main>
 
 <script>
-(function() {
-    // Category scroll arrows
-    const catsEl = document.getElementById('cats');
-    const prevBtn = document.getElementById('cp');
-    const nextBtn = document.getElementById('cn');
-    if (catsEl && prevBtn && nextBtn) {
-        nextBtn.addEventListener('click', () => catsEl.scrollBy({ left: 300, behavior: 'smooth' }));
-        prevBtn.addEventListener('click', () => catsEl.scrollBy({ left: -300, behavior: 'smooth' }));
-    }
+window.openHomeCompareDrawer = function () {
+    document.getElementById('home-compare-drawer')?.classList.remove('hidden');
+};
+window.closeHomeCompareDrawer = function () {
+    document.getElementById('home-compare-drawer')?.classList.add('hidden');
+};
 
-    // Functional Search & Category Filtering
-    const searchForm = document.getElementById('homeSearchForm');
-    const searchInput = document.getElementById('homeSearchInput');
-    const suggestBox = document.getElementById('homeSearchSuggestions');
-    const catBtns = document.querySelectorAll('.home-cat-btn');
-    const popLinks = document.querySelectorAll('[data-pop-search]');
-    const cards = Array.from(document.querySelectorAll('.home-rest-card'));
-    const noMatch = document.getElementById('homeNoMatch');
-    const filterBar = document.getElementById('activeFilterBar');
-    const filterText = document.getElementById('activeFilterText');
-    const clearFilterBtn = document.getElementById('clearFilterBtn');
-    const homeLoadMoreContainer = document.getElementById('homeLoadMoreContainer');
-    const homeLoadMoreBtn = document.getElementById('homeLoadMoreBtn');
-    const popLoadMoreContainer = document.getElementById('popLoadMoreContainer');
+(function () {
+    const searchForm     = document.getElementById('homeSearchForm');
+    const searchInput    = document.getElementById('homeSearchInput');
+    const suggestBox     = document.getElementById('homeSearchSuggestions');
+    const catBtns        = document.querySelectorAll('.home-cat-btn');
+    const popLinks       = document.querySelectorAll('[data-pop-search]');
+    const desktopCards   = Array.from(document.querySelectorAll('.home-rest-card-desktop'));
+    const mobileCards    = Array.from(document.querySelectorAll('.home-rest-card-mobile'));
+    const noMatchDesktop = document.getElementById('homeNoMatchDesktop');
+    const noMatchMobile  = document.getElementById('homeNoMatchMobile');
+    const filterBars     = [document.getElementById('activeFilterBar'), document.getElementById('activeFilterBarMobile')].filter(Boolean);
+    const filterTexts    = [document.getElementById('activeFilterText'), document.getElementById('activeFilterTextMobile')].filter(Boolean);
+    const loadMoreBoxes  = Array.from(document.querySelectorAll('.home-load-more-container'));
+    const loadMoreBtns   = Array.from(document.querySelectorAll('.home-load-more-btn'));
     const popLoadMoreBtn = document.getElementById('popLoadMoreBtn');
-    const popCards = Array.from(document.querySelectorAll('.home-pop-card'));
+    const popCards       = Array.from(document.querySelectorAll('.home-pop-card'));
+    const filterChips    = Array.from(document.querySelectorAll('.filter-chip'));
+    const verticalTabs   = Array.from(document.querySelectorAll('.vertical-tab'));
 
-    let activeCatId = 'all';
+    let activeCatId   = 'all';
     let activeCatName = '';
-    let searchTerm = '';
-    let showAll = false;
+    let searchTerm    = '';
+    let showAll       = false;
+    let activeChips   = new Set(['zero-markup']);
 
-    const catList = Array.from(catBtns).map(b => ({
-        id: b.dataset.catId,
-        name: b.querySelector('span')?.textContent.trim() || '',
-        lower: b.dataset.catName || ''
-    }));
+    const catList = [];
+    const seenCats = new Set();
+    catBtns.forEach(b => {
+        const id = b.dataset.catId;
+        if (!seenCats.has(id)) {
+            seenCats.add(id);
+            catList.push({
+                id,
+                name: b.querySelector('span')?.textContent.trim() || '',
+                lower: b.dataset.catName || ''
+            });
+        }
+    });
 
-    const restList = cards.map(c => ({
+    const restList = (desktopCards.length ? desktopCards : mobileCards).map(c => ({
         id: c.dataset.id,
         slug: c.dataset.slug,
         name: c.querySelector('h3')?.textContent.trim() || '',
@@ -1402,79 +1356,180 @@
         dietary: c.dataset.dietary || '',
         categories: (c.dataset.categories || '').split(',').map(s => s.trim()).filter(Boolean),
         img: c.querySelector('.cov img')?.getAttribute('src') || '',
-        status: c.querySelector('.st')?.textContent.trim() || 'Open'
+        status: 'Open'
     }));
 
+    function matchesCard(card) {
+        const name      = card.dataset.name || '';
+        const loc       = card.dataset.location || '';
+        const pc        = card.dataset.postcode || '';
+        const dietary   = card.dataset.dietary || '';
+        const rating    = parseFloat(card.dataset.rating || '0') || 0;
+        const isUnder10 = card.dataset.under10 === '1';
+        const cats      = (card.dataset.categories || '').split(',').map(s => s.trim()).filter(Boolean);
+
+        if (activeCatId !== 'all' && !cats.includes(activeCatId)) return false;
+
+        if (activeChips.has('halal') && !dietary.includes('halal')) return false;
+        if (activeChips.has('vegan') && !dietary.includes('vegan')) return false;
+        if (activeChips.has('under-10') && !isUnder10) return false;
+        if (activeChips.has('top-rated') && rating < 4.8) return false;
+
+        if (searchTerm) {
+            const matchingCatIds = catList.filter(c => c.lower.includes(searchTerm)).map(c => c.id);
+            const matchesCat     = cats.some(cid => matchingCatIds.includes(cid));
+            const matchesText    = name.includes(searchTerm) || loc.includes(searchTerm) || pc.includes(searchTerm) || dietary.includes(searchTerm);
+            if (!matchesText && !matchesCat) return false;
+        }
+        return true;
+    }
+
     function applyHomeFilters() {
-        let matched = 0;
-        const hasFilter = (activeCatId !== 'all') || (searchTerm.length > 0);
+        const hasDietaryFilter = activeChips.has('halal') || activeChips.has('vegan') || activeChips.has('under-10') || activeChips.has('top-rated');
+        const hasFilter = (activeCatId !== 'all') || (searchTerm.length > 0) || hasDietaryFilter;
 
-        cards.forEach((card, idx) => {
-            const name = card.dataset.name || '';
-            const loc = card.dataset.location || '';
-            const pc = card.dataset.postcode || '';
-            const dietary = card.dataset.dietary || '';
-            const cats = (card.dataset.categories || '').split(',').map(s => s.trim()).filter(Boolean);
-
-            let ok = true;
-            if (activeCatId !== 'all' && !cats.includes(activeCatId)) {
-                ok = false;
-            }
-            if (searchTerm) {
-                const matchingCatIds = catList
-                    .filter(c => c.lower.includes(searchTerm))
-                    .map(c => c.id);
-                const matchesCat = cats.some(cid => matchingCatIds.includes(cid));
-                const matchesText = name.includes(searchTerm) || loc.includes(searchTerm) || pc.includes(searchTerm) || dietary.includes(searchTerm);
-                if (!matchesText && !matchesCat) {
-                    ok = false;
-                }
-            }
-
+        let matchedDesktop = 0;
+        desktopCards.forEach((card, idx) => {
+            const ok = matchesCard(card);
             if (ok) {
-                matched++;
-                if (!hasFilter && !showAll && idx >= 9) {
-                    card.style.display = 'none';
-                } else {
-                    card.style.display = '';
-                }
+                matchedDesktop++;
+                card.style.display = (!hasFilter && !showAll && idx >= 9) ? 'none' : '';
             } else {
                 card.style.display = 'none';
             }
         });
 
-        if (noMatch) {
-            noMatch.style.display = matched === 0 ? 'block' : 'none';
-        }
-
-        if (homeLoadMoreContainer) {
-            if (!hasFilter && matched > 9) {
-                homeLoadMoreContainer.style.display = 'block';
-                const span = homeLoadMoreBtn?.querySelector('span');
-                const icon = homeLoadMoreBtn?.querySelector('svg');
-                if (span) {
-                    span.textContent = showAll ? 'Show Less' : `View All Restaurants (${matched - 9} more)`;
-                }
-                if (icon) {
-                    icon.style.transform = showAll ? 'rotate(180deg)' : '';
-                }
+        let matchedMobile = 0;
+        mobileCards.forEach((card, idx) => {
+            const ok = matchesCard(card);
+            if (ok) {
+                matchedMobile++;
+                card.style.display = (!hasFilter && !showAll && idx >= 9) ? 'none' : '';
             } else {
-                homeLoadMoreContainer.style.display = 'none';
+                card.style.display = 'none';
             }
-        }
+        });
 
-        if (filterBar && filterText) {
+        const matched = desktopCards.length ? matchedDesktop : matchedMobile;
+
+        if (noMatchDesktop) noMatchDesktop.classList.toggle('hidden', matchedDesktop !== 0);
+        if (noMatchMobile)  noMatchMobile.classList.toggle('hidden', matchedMobile !== 0);
+
+        loadMoreBoxes.forEach(box => {
+            if (!hasFilter && matched > 9) {
+                box.style.display = '';
+                const btn  = box.querySelector('.home-load-more-btn');
+                const span = btn?.querySelector('span');
+                const icon = btn?.querySelector('.material-symbols-outlined');
+                if (span) span.textContent = showAll ? 'Show Less' : `View All Restaurants (${matched - 9} more)`;
+                if (icon) icon.style.transform = showAll ? 'rotate(180deg)' : '';
+            } else {
+                box.style.display = 'none';
+            }
+        });
+
+        filterBars.forEach((bar, i) => {
+            const txt = filterTexts[i];
             if (hasFilter) {
                 const parts = [];
                 if (activeCatName) parts.push('Category: ' + activeCatName);
-                if (searchTerm) parts.push('Search: "' + searchInput.value.trim() + '"');
-                filterText.textContent = parts.join(' · ') + ' (' + matched + ' found)';
-                filterBar.classList.add('active');
+                if (activeChips.has('halal')) parts.push('Halal');
+                if (activeChips.has('vegan')) parts.push('Vegan');
+                if (activeChips.has('under-10')) parts.push('Under £10');
+                if (activeChips.has('top-rated')) parts.push('4.8+ Rated');
+                if (searchTerm) parts.push('Search: "' + (searchInput?.value.trim() || '') + '"');
+                if (txt) txt.textContent = parts.join(' · ') + ' (' + matched + ' found)';
+                bar.classList.add('active');
             } else {
-                filterBar.classList.remove('active');
+                bar.classList.remove('active');
             }
-        }
+        });
     }
+
+    function syncChipVisuals() {
+        filterChips.forEach(chip => {
+            const key = chip.dataset.chipFilter;
+            const active = activeChips.has(key);
+            chip.setAttribute('aria-pressed', String(active));
+            if (active) {
+                chip.classList.remove('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant', 'text-light-on-surface');
+                chip.classList.add('bg-light-primary', 'text-light-on-primary');
+            } else {
+                chip.classList.remove('bg-light-primary', 'text-light-on-primary');
+                chip.classList.add('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant', 'text-light-on-surface');
+            }
+        });
+    }
+
+    filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            const key = chip.dataset.chipFilter;
+            if (!key) return;
+            if (activeChips.has(key)) {
+                activeChips.delete(key);
+            } else {
+                activeChips.add(key);
+            }
+            syncChipVisuals();
+            applyHomeFilters();
+        });
+    });
+
+    verticalTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const vert = tab.dataset.vertical || 'restaurants';
+            verticalTabs.forEach(t => {
+                const isSel = (t.dataset.vertical === vert);
+                if (isSel) {
+                    t.classList.remove('text-light-on-surface-variant');
+                    t.classList.add('bg-light-surface-container-lowest', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+                } else {
+                    t.classList.remove('bg-light-surface-container-lowest', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+                    t.classList.add('text-light-on-surface-variant');
+                }
+            });
+
+            if (vert === 'restaurants') {
+                activeCatId = 'all';
+                activeCatName = '';
+                catBtns.forEach(b => b.classList.remove('active'));
+                applyHomeFilters();
+            } else if (vert === 'groceries') {
+                const match = catList.find(c => /grocer|mart|supermarket|veg|fresh/i.test(c.lower));
+                if (match) {
+                    selectCategory(match.id, match.name);
+                } else {
+                    activeCatId = 'all';
+                    activeCatName = '';
+                    catBtns.forEach(b => b.classList.remove('active'));
+                    applyHomeFilters();
+                }
+            } else if (vert === 'cakes') {
+                const match = catList.find(c => /cake|dessert|sweet|bakery|waffle|ice/i.test(c.lower));
+                if (match) {
+                    selectCategory(match.id, match.name);
+                } else {
+                    searchTerm = 'cake';
+                    if (searchInput) searchInput.value = 'cake';
+                    applyHomeFilters();
+                }
+            }
+        });
+    });
+
+    window.activateQuickFilter = function (chipKey) {
+        activeChips.add(chipKey);
+        syncChipVisuals();
+        applyHomeFilters();
+        const target = window.innerWidth >= 1024 ? document.getElementById('restaurants') : document.getElementById('restaurants-mobile');
+        target?.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.triggerHomeCategory = function (catId, catName) {
+        selectCategory(String(catId), catName);
+        const target = window.innerWidth >= 1024 ? document.getElementById('restaurants') : document.getElementById('restaurants-mobile');
+        target?.scrollIntoView({ behavior: 'smooth' });
+    };
 
     function renderSuggestions(q) {
         if (!suggestBox) return;
@@ -1525,7 +1580,8 @@
             el.addEventListener('click', () => {
                 selectCategory(el.dataset.suggestCat, el.dataset.suggestCatname);
                 suggestBox.classList.remove('open');
-                document.getElementById('restaurants')?.scrollIntoView({ behavior: 'smooth' });
+                const target = window.innerWidth >= 1024 ? document.getElementById('restaurants') : document.getElementById('restaurants-mobile');
+                target?.scrollIntoView({ behavior: 'smooth' });
             });
         });
     }
@@ -1547,7 +1603,8 @@
         btn.addEventListener('click', () => {
             const name = btn.querySelector('span')?.textContent.trim() || '';
             selectCategory(btn.dataset.catId, name);
-            document.getElementById('restaurants')?.scrollIntoView({ behavior: 'smooth' });
+            const target = window.innerWidth >= 1024 ? document.getElementById('restaurants') : document.getElementById('restaurants-mobile');
+            target?.scrollIntoView({ behavior: 'smooth' });
         });
     });
 
@@ -1561,7 +1618,8 @@
             activeCatName = '';
             catBtns.forEach(b => b.classList.remove('active'));
             applyHomeFilters();
-            document.getElementById('restaurants')?.scrollIntoView({ behavior: 'smooth' });
+            const target = window.innerWidth >= 1024 ? document.getElementById('restaurants') : document.getElementById('restaurants-mobile');
+            target?.scrollIntoView({ behavior: 'smooth' });
         });
     });
 
@@ -1582,7 +1640,8 @@
             if (suggestBox) suggestBox.classList.remove('open');
             searchTerm = (searchInput?.value || '').trim().toLowerCase();
             applyHomeFilters();
-            document.getElementById('restaurants')?.scrollIntoView({ behavior: 'smooth' });
+            const target = window.innerWidth >= 1024 ? document.getElementById('restaurants') : document.getElementById('restaurants-mobile');
+            target?.scrollIntoView({ behavior: 'smooth' });
         });
     }
 
@@ -1592,26 +1651,30 @@
         }
     });
 
-    if (clearFilterBtn) {
-        clearFilterBtn.addEventListener('click', () => {
-            if (searchInput) searchInput.value = '';
-            searchTerm = '';
-            activeCatId = 'all';
-            activeCatName = '';
-            catBtns.forEach(b => b.classList.remove('active'));
-            applyHomeFilters();
-        });
+    function clearAllHomeFilters() {
+        if (searchInput) searchInput.value = '';
+        searchTerm = '';
+        activeCatId = 'all';
+        activeCatName = '';
+        activeChips = new Set(['zero-markup']);
+        catBtns.forEach(b => b.classList.remove('active'));
+        syncChipVisuals();
+        applyHomeFilters();
     }
 
-    if (homeLoadMoreBtn) {
-        homeLoadMoreBtn.addEventListener('click', () => {
+    document.getElementById('clearFilterBtn')?.addEventListener('click', clearAllHomeFilters);
+    document.querySelectorAll('.clear-filter-trigger').forEach(btn => btn.addEventListener('click', clearAllHomeFilters));
+
+    loadMoreBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
             showAll = !showAll;
             applyHomeFilters();
             if (!showAll) {
-                document.getElementById('restaurants')?.scrollIntoView({ behavior: 'smooth' });
+                const target = window.innerWidth >= 1024 ? document.getElementById('restaurants') : document.getElementById('restaurants-mobile');
+                target?.scrollIntoView({ behavior: 'smooth' });
             }
         });
-    }
+    });
 
     let popShowAll = false;
     if (popLoadMoreBtn) {
@@ -1634,29 +1697,42 @@
         });
     }
 
-    // Favourite heart toggle wired to /restaurant/{id}/favorite
+    // Favourite heart toggle wired to /restaurant/{id}/favorite & /favorite-restaurant/{id}
     document.querySelectorAll('.home-fav-btn').forEach(btn => {
         btn.addEventListener('click', async (e) => {
             e.preventDefault();
             e.stopPropagation();
             const restId = btn.dataset.restaurantId;
-            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const token  = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const wasPressed = btn.getAttribute('aria-pressed') === 'true';
             try {
-                const res = await fetch(`/restaurant/${restId}/favorite`, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': token,
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
+                const res = await fetch(
+                    wasPressed ? `/favorite-restaurant/${restId}` : `/restaurant/${restId}/favorite`,
+                    {
+                        method: wasPressed ? 'DELETE' : 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': token,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
                     }
-                });
+                );
                 if (res.status === 401) {
                     window.location.href = '/login';
                     return;
                 }
                 if (res.ok) {
-                    const isPressed = btn.getAttribute('aria-pressed') === 'true';
-                    btn.setAttribute('aria-pressed', isPressed ? 'false' : 'true');
+                    const nextState = !wasPressed;
+                    document.querySelectorAll(`.home-fav-btn[data-restaurant-id="${restId}"]`).forEach(targetBtn => {
+                        targetBtn.setAttribute('aria-pressed', nextState ? 'true' : 'false');
+                        targetBtn.classList.toggle('text-light-primary', nextState);
+                        targetBtn.classList.toggle('text-light-on-surface', !nextState);
+                        const icon = targetBtn.querySelector('.fav-heart-icon');
+                        if (icon) {
+                            icon.textContent = nextState ? 'favorite' : 'favorite_border';
+                            icon.style.fontVariationSettings = nextState ? "'FILL' 1" : "'FILL' 0";
+                        }
+                    });
                 }
             } catch (err) {
                 console.error('Favorite toggle error:', err);
