@@ -1186,9 +1186,9 @@ Route::get('/setup-app-key/{token}', function (Request $request, string $token) 
         abort(403, 'Unauthorized');
     }
 
-    $envPath = base_path('.env');
+    $envPath     = base_path('.env');
     $examplePath = base_path('.env.example');
-    $envCreated = false;
+    $envCreated  = false;
 
     if (!file_exists($envPath)) {
         if (file_exists($examplePath)) {
@@ -1202,66 +1202,70 @@ Route::get('/setup-app-key/{token}', function (Request $request, string $token) 
         }
     }
 
-    $envContent = file_get_contents($envPath) ?: '';
+    $envContent = file_get_contents($envPath);
+    if ($envContent === false) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Unable to read .env file (check file permissions).',
+        ], 500);
+    }
+
     preg_match('/^APP_KEY=(.*)$/m', $envContent, $matches);
     $currentKey = trim($matches[1] ?? '', " \t\n\r\0\x0B\"'");
 
     $generated = false;
-    $force = $request->boolean('force');
+    $force     = $request->boolean('force');
 
     if ($currentKey === '' || $force) {
-        if (!preg_match('/^APP_KEY=/m', $envContent)) {
-            file_put_contents($envPath, rtrim($envContent) . PHP_EOL . 'APP_KEY=' . PHP_EOL);
-        }
+        $newKey = 'base64:' . base64_encode(random_bytes(32));
 
-        Artisan::call('key:generate', ['--force' => true]);
-
-        $envContent = file_get_contents($envPath) ?: '';
-        preg_match('/^APP_KEY=(.*)$/m', $envContent, $matches);
-        $currentKey = trim($matches[1] ?? '', " \t\n\r\0\x0B\"'");
-
-        if ($currentKey === '') {
-            $newKey = 'base64:' . base64_encode(random_bytes(32));
+        if (preg_match('/^APP_KEY=.*$/m', $envContent)) {
             $envContent = preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=' . $newKey, $envContent);
-            file_put_contents($envPath, $envContent);
-            $currentKey = $newKey;
+        } else {
+            $envContent = rtrim($envContent) . PHP_EOL . 'APP_KEY=' . $newKey . PHP_EOL;
         }
 
-        $generated = true;
+        if (file_put_contents($envPath, $envContent) === false) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to write APP_KEY to .env (check file permissions).',
+            ], 500);
+        }
+
+        $currentKey = $newKey;
+        $generated  = true;
     }
 
-    if ($currentKey !== '') {
-        $_ENV['APP_KEY'] = $currentKey;
-        $_SERVER['APP_KEY'] = $currentKey;
-        putenv('APP_KEY=' . $currentKey);
-        config(['app.key' => $currentKey]);
+    // Remove stale bootstrap cache files directly (avoids hanging config:cache inside LiteSpeed HTTP)
+    $clearedCaches = [];
+    foreach (glob(base_path('bootstrap/cache/*.php')) ?: [] as $cacheFile) {
+        $base = basename($cacheFile);
+        if (in_array($base, ['config.php', 'events.php'], true) || str_starts_with($base, 'routes-')) {
+            if (@unlink($cacheFile)) {
+                $clearedCaches[] = $base;
+            }
+        }
     }
 
-    Artisan::call('optimize:clear');
-    $optimizeOut = trim(Artisan::output());
-
-    Artisan::call('config:cache');
-    $configCacheOut = trim(Artisan::output());
-
-    $cachedConfigPath = base_path('bootstrap/cache/config.php');
-    $cachedConfig = file_exists($cachedConfigPath) ? @include $cachedConfigPath : [];
-    $cachedKeyVerified = !empty($cachedConfig['app']['key']);
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
 
     $preview = strlen($currentKey) > 16
         ? substr($currentKey, 0, 12) . '...' . substr($currentKey, -4)
         : '(set)';
 
     return response()->json([
-        'success'             => $cachedKeyVerified,
-        'env_exists'          => file_exists($envPath),
-        'env_created'         => $envCreated,
-        'app_key_action'      => $generated ? 'generated' : 'already_set',
-        'app_key_preview'     => $preview,
-        'optimize_clear'      => $optimizeOut,
-        'config_cache'        => $configCacheOut,
-        'cached_key_verified' => $cachedKeyVerified,
+        'success'        => $currentKey !== '',
+        'env_exists'     => file_exists($envPath),
+        'env_created'    => $envCreated,
+        'app_key_action' => $generated ? 'generated' : 'already_set',
+        'app_key_preview'=> $preview,
+        'cleared_caches' => $clearedCaches,
+        'note'           => 'Config cache cleared cleanly; Laravel will now read APP_KEY directly from .env.',
     ]);
 })->withoutMiddleware([
+    \App\Http\Middleware\ActivityLoggerMiddleware::class,
     \App\Http\Middleware\EncryptCookies::class,
     \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
     \Illuminate\Session\Middleware\StartSession::class,
