@@ -728,9 +728,9 @@
 
 <main class="hyst-home">
     {{-- HERO --}}
-    <div class="hero">
+    <!-- <div class="hero">
         <div class="w">
-            <!-- <div>
+            <div>
                 <h1>Your Favourite Food. Your Local Restaurants. Your HYST.</h1>
                 <p class="lead">Discover amazing local restaurants, explore delicious food and enjoy convenient delivery straight to your door.</p>
 
@@ -762,7 +762,7 @@
                     <a href="#restaurants" data-pop-search="Burgers">Burgers</a>
                     <a href="#restaurants" data-pop-search="Halal">Halal</a>
                 </div>
-            </div> -->
+            </div>
 
             <div class="hv">
                 <img class="main" src="{{ asset('images/home/hero-food.jpg') }}" alt="Selection of biryani, burgers, pizza and tacos on a wooden table">
@@ -776,7 +776,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> -->
 
     {{-- ════════════════════════════════════════════════════════════════
          SECTIONS 2 & 3: NEW DESKTOP + MOBILE DISCOVERY & LOCAL GEMS UI
