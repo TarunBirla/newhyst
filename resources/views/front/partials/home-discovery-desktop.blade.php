@@ -114,10 +114,10 @@
         {{-- Editorial Split Grid: Dish of the Day + Quick Cravings & Fantasy XI --}}
         <section aria-label="Featured dish and quick cravings" class="grid grid-cols-12 gap-gutter-xl items-stretch !pt-0">
             {{-- Left 7 Columns: Dish of the Day --}}
-            <div class="col-span-7 relative rounded-lg overflow-hidden border border-light-outline-variant bg-light-inverse-surface min-h-80">
+            <div class="col-span-7 relative rounded-lg overflow-hidden border border-light-outline-variant bg-light-inverse-surface h-[260px]">
                 <img src="{{ $featuredDishImg }}"
                      alt="{{ $featuredDishName }}"
-                     class="w-full h-full object-cover min-h-80">
+                     class="absolute inset-0 w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-light-inverse-surface via-light-inverse-surface/80 to-transparent"></div>
 
                 <div class="absolute top-gutter-lg left-gutter-lg right-gutter-lg flex items-center justify-between">
@@ -160,7 +160,7 @@
                             class="h-full text-left rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm flex flex-col gap-gutter-sm transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 cursor-pointer">
                         <img src="{{ $quickCraving1Img }}"
                              alt="Under £10 Meals"
-                             class="w-full h-32 object-cover rounded">
+                             class="w-full h-24 object-cover rounded">
                         <div class="px-gutter-xs pb-gutter-xs flex flex-col gap-gutter-xs">
                             <h3 class="font-title text-title-md text-light-on-surface">Under £10 Meals</h3>
                             <p class="font-body text-body-sm text-light-on-surface-variant">{{ $under10KitchenCount }} local kitchens</p>
@@ -172,7 +172,7 @@
                             class="h-full text-left rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm flex flex-col gap-gutter-sm transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 cursor-pointer">
                         <img src="{{ $quickCraving2Img }}"
                              alt="{{ $quickCraving2Title }}"
-                             class="w-full h-32 object-cover rounded">
+                             class="w-full h-24 object-cover rounded">
                         <div class="px-gutter-xs pb-gutter-xs flex flex-col gap-gutter-xs">
                             <h3 class="font-title text-title-md text-light-on-surface">{{ $quickCraving2Title }}</h3>
                             <p class="font-body text-body-sm text-light-on-surface-variant">{{ $quickCraving2Sub }}</p>
@@ -181,7 +181,7 @@
                 </div>
 
                 {{-- Foodie Circle / Matchday Compact Strip --}}
-                <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md">
+                <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
                     <div class="flex items-center gap-gutter-md min-w-0">
                         <div class="w-11 h-11 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>
