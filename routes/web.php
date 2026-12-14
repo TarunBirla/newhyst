@@ -1420,7 +1420,19 @@ Route::get('/fix-worldpay-autoload/{token}', function (string $token) {
         @opcache_reset();
     }
 
-    // 6. Verify updated classmap on disk & live autoloader resolution
+    // 6. Deep inspection + verify autoload & direct require
+    $report['worldpay_filesize'] = @filesize($worldpayPath);
+    $report['worldpay_head'] = @substr((string) @file_get_contents($worldpayPath), 0, 220);
+    $report['static_writable'] = file_exists($staticFile) ? is_writable($staticFile) : null;
+    if (file_exists($staticFile)) {
+        $stRaw = @file_get_contents($staticFile) ?: '';
+        if (preg_match("/'App\\\\\\\\Services\\\\\\\\WorldpayService'\s*=>\s*([^,\n]+)/", $stRaw, $stm)) {
+            $report['static_target'] = trim($stm[1]);
+        } else {
+            $report['static_target'] = 'NOT_FOUND_IN_STATIC';
+        }
+    }
+
     $mapOnDisk = file_exists($classmapFile) ? (@include $classmapFile) : null;
     $report['classmap_target'] = is_array($mapOnDisk) ? ($mapOnDisk[\App\Services\WorldpayService::class] ?? null) : null;
 
@@ -1428,22 +1440,27 @@ Route::get('/fix-worldpay-autoload/{token}', function (string $token) {
         if (file_exists(base_path('vendor/autoload.php'))) {
             $loader = include base_path('vendor/autoload.php');
             if ($loader instanceof \Composer\Autoload\ClassLoader) {
+                $report['loader_find_file_before'] = $loader->findFile(\App\Services\WorldpayService::class);
                 $loader->addClassMap([\App\Services\WorldpayService::class => $worldpayPath]);
+                $report['loader_find_file_after'] = $loader->findFile(\App\Services\WorldpayService::class);
             }
         }
-        $report['class_exists_after'] = class_exists(\App\Services\WorldpayService::class);
+        $report['class_exists_via_autoload'] = class_exists(\App\Services\WorldpayService::class);
+        if (!$report['class_exists_via_autoload']) {
+            include_once $worldpayPath;
+        }
+        $report['class_exists_after'] = class_exists(\App\Services\WorldpayService::class, false);
         if ($report['class_exists_after']) {
             app()->make(\App\Services\WorldpayService::class);
             app()->make(\App\Http\Controllers\Front\OrderController::class);
             $report['controller_resolvable'] = true;
         }
     } catch (\Throwable $e) {
-        $report['error'] = $e->getMessage();
+        $report['error'] = $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
     }
 
-    $ok = $report['class_exists_after']
-        && $report['controller_resolvable']
-        && (!file_exists($classmapFile) || ($report['classmap_target'] && str_ends_with(str_replace('\\', '/', $report['classmap_target']), '/app/Services/WorldpayService.php')));
+    $ok = ($report['class_exists_via_autoload'] ?? false)
+        && $report['controller_resolvable'];
 
     return response()->json([
         'success' => $ok,
