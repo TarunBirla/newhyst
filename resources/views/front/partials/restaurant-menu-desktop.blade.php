@@ -27,7 +27,7 @@
 
         {{-- Back Link & Address --}}
         <div class="flex items-center justify-between gap-gutter-lg">
-            <a href="{{ route('front.restaurants') }}" class="inline-flex items-center gap-gutter-xs text-light-primary hover:underline">
+            <a href="/" class="inline-flex items-center gap-gutter-xs text-light-primary hover:underline">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
                 <span class="font-label text-label-lg">All {{ $restaurant->city ?? 'Hounslow' }} restaurants</span>
             </a>
