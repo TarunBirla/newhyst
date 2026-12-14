@@ -2,9 +2,6 @@
 
 @section('content')
 
-{{-- ===========================
-    HERO
-=========================== --}}
 <section style="position:relative;background:#1A1411;color:#fff;padding:70px 0 60px;overflow:hidden;">
 
     <div style="position:absolute;inset:0;background-image:radial-gradient(rgba(194,90,42,.08) 1px,transparent 1px);background-size:32px 32px;"></div>
