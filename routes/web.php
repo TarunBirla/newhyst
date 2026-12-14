@@ -1180,6 +1180,95 @@ Route::get('/storage-link', function () {
     return 'Storage Link Created Successfully';
 });
 
+Route::get('/setup-app-key/{token}', function (Request $request, string $token) {
+    $expectedToken = 'hyst-key-setup-2026';
+    if (!hash_equals($expectedToken, $token)) {
+        abort(403, 'Unauthorized');
+    }
+
+    $envPath = base_path('.env');
+    $examplePath = base_path('.env.example');
+    $envCreated = false;
+
+    if (!file_exists($envPath)) {
+        if (file_exists($examplePath)) {
+            copy($examplePath, $envPath);
+            $envCreated = true;
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => '.env file not found at ' . $envPath,
+            ], 500);
+        }
+    }
+
+    $envContent = file_get_contents($envPath) ?: '';
+    preg_match('/^APP_KEY=(.*)$/m', $envContent, $matches);
+    $currentKey = trim($matches[1] ?? '', " \t\n\r\0\x0B\"'");
+
+    $generated = false;
+    $force = $request->boolean('force');
+
+    if ($currentKey === '' || $force) {
+        if (!preg_match('/^APP_KEY=/m', $envContent)) {
+            file_put_contents($envPath, rtrim($envContent) . PHP_EOL . 'APP_KEY=' . PHP_EOL);
+        }
+
+        Artisan::call('key:generate', ['--force' => true]);
+
+        $envContent = file_get_contents($envPath) ?: '';
+        preg_match('/^APP_KEY=(.*)$/m', $envContent, $matches);
+        $currentKey = trim($matches[1] ?? '', " \t\n\r\0\x0B\"'");
+
+        if ($currentKey === '') {
+            $newKey = 'base64:' . base64_encode(random_bytes(32));
+            $envContent = preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=' . $newKey, $envContent);
+            file_put_contents($envPath, $envContent);
+            $currentKey = $newKey;
+        }
+
+        $generated = true;
+    }
+
+    if ($currentKey !== '') {
+        $_ENV['APP_KEY'] = $currentKey;
+        $_SERVER['APP_KEY'] = $currentKey;
+        putenv('APP_KEY=' . $currentKey);
+        config(['app.key' => $currentKey]);
+    }
+
+    Artisan::call('optimize:clear');
+    $optimizeOut = trim(Artisan::output());
+
+    Artisan::call('config:cache');
+    $configCacheOut = trim(Artisan::output());
+
+    $cachedConfigPath = base_path('bootstrap/cache/config.php');
+    $cachedConfig = file_exists($cachedConfigPath) ? @include $cachedConfigPath : [];
+    $cachedKeyVerified = !empty($cachedConfig['app']['key']);
+
+    $preview = strlen($currentKey) > 16
+        ? substr($currentKey, 0, 12) . '...' . substr($currentKey, -4)
+        : '(set)';
+
+    return response()->json([
+        'success'             => $cachedKeyVerified,
+        'env_exists'          => file_exists($envPath),
+        'env_created'         => $envCreated,
+        'app_key_action'      => $generated ? 'generated' : 'already_set',
+        'app_key_preview'     => $preview,
+        'optimize_clear'      => $optimizeOut,
+        'config_cache'        => $configCacheOut,
+        'cached_key_verified' => $cachedKeyVerified,
+    ]);
+})->withoutMiddleware([
+    \App\Http\Middleware\EncryptCookies::class,
+    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+    \Illuminate\Session\Middleware\StartSession::class,
+    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \App\Http\Middleware\VerifyCsrfToken::class,
+]);
+
 Route::post('/logout', function (Request $request) {
     auth()->logout();
 
