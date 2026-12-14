@@ -12,7 +12,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        if (!class_exists(\App\Services\WorldpayService::class)) {
+            $worldpayFile = app_path('Services/WorldpayService.php');
+            if (file_exists($worldpayFile)) {
+                require_once $worldpayFile;
+            }
+        }
     }
 
     /**
