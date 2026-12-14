@@ -1421,8 +1421,12 @@ Route::get('/fix-worldpay-autoload/{token}', function (string $token) {
     }
 
     // 6. Deep inspection + verify autoload & direct require
+    clearstatcache(true, $worldpayPath);
+    $rawContent = (string) @file_get_contents($worldpayPath);
     $report['worldpay_filesize'] = @filesize($worldpayPath);
-    $report['worldpay_head'] = @substr((string) @file_get_contents($worldpayPath), 0, 220);
+    $report['worldpay_mtime']    = file_exists($worldpayPath) ? @date('Y-m-d H:i:s', (int) @filemtime($worldpayPath)) : null;
+    $report['worldpay_perms']    = file_exists($worldpayPath) ? substr(sprintf('%o', @fileperms($worldpayPath)), -4) : null;
+    $report['worldpay_text']     = substr(preg_replace('/[\r\n\t]+/', ' ', $rawContent), 0, 500);
     $report['static_writable'] = file_exists($staticFile) ? is_writable($staticFile) : null;
     if (file_exists($staticFile)) {
         $stRaw = @file_get_contents($staticFile) ?: '';
