@@ -919,6 +919,7 @@
     </style>
 
     @php
+        $totalRestCount       = $restaurants->count();
         $hystPct              = \App\Models\ProductCharge::getActivePercentage();
         $productsByRestaurant = ($products ?? collect())->groupBy('restaurant_id');
         $openRestaurantIds    = $restaurants->filter(fn($r) => (bool) ($r->is_open ?? true))->pluck('id')->all();
