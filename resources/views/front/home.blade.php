@@ -728,7 +728,7 @@
 
 <main class="hyst-home">
     {{-- HERO --}}
-    <div class="hero">
+    <!-- <div class="hero">
         <div class="w">
             <div>
                 <h1>Your Favourite Food. Your Local Restaurants. Your HYST.</h1>
@@ -776,7 +776,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> -->
 
     {{-- ════════════════════════════════════════════════════════════════
          SECTIONS 2 & 3: NEW DESKTOP + MOBILE DISCOVERY & LOCAL GEMS UI
@@ -966,8 +966,9 @@
         }
     @endphp
 
-    <!-- @include('front.partials.home-discovery-desktop')
-    @include('front.partials.home-discovery-mobile') -->
+    @include('front.partials.home-discovery-desktop')
+    @include('front.partials.home-discovery-mobile')
+    
 
     {{-- Interactive Price-Comparison Modal / Drawer --}}
     <div id="home-compare-drawer" class="hidden hyst-discovery-section fixed inset-0 z-[120] bg-light-inverse-surface/60 backdrop-blur-sm flex items-end lg:items-center justify-center lg:p-gutter-xl" onclick="if(event.target === this) closeHomeCompareDrawer()">
