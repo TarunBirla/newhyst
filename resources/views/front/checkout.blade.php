@@ -2,528 +2,589 @@
 
 @section('content')
 
+<script id="tailwind-config">
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'spiced-crimson': '#B8292F',
+        'cardamom-gold': '#D99B26',
+        'success': '#1F7A4C',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3F4E0',
+        'on-success-container': '#0B3D22',
+        'light-primary': '#950A1A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B8292F',
+        'light-on-primary-container': '#FFD3D0',
+        'light-secondary': '#7F5700',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FDBA45',
+        'light-on-secondary-container': '#6F4B00',
+        'light-tertiary': '#005161',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#006B7F',
+        'light-on-tertiary-container': '#9EE9FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF9F4',
+        'light-on-background': '#1C1C19',
+        'light-surface': '#FDF9F4',
+        'light-surface-dim': '#DDD9D5',
+        'light-surface-bright': '#FDF9F4',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3EE',
+        'light-surface-container': '#F1EDE8',
+        'light-surface-container-high': '#EBE8E3',
+        'light-surface-container-highest': '#E6E2DD',
+        'light-on-surface': '#1C1C19',
+        'light-surface-variant': '#FFDAD7',
+        'light-on-surface-variant': '#5A403F',
+        'light-outline': '#8E706E',
+        'light-outline-variant': '#E2BEBC',
+        'light-inverse-surface': '#31302D',
+        'light-inverse-on-surface': '#F4F0EB',
+        'light-inverse-primary': '#FFB3AF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Work Sans"', 'sans-serif'],
+        'label': ['"Work Sans"', 'sans-serif'],
+        'mono': ['"Chivo Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Work+Sans:wght@400;500;600&family=Chivo+Mono:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-        --primary: #D9582B;
-        --primary-hover: #a84b20;
-        --primary-light: #FBE9E1;
-        --primary-border: #FAD7C8;
-        --green: #10B981;
-        --green-light: #F0FDF4;
-        --green-border: #BBF7D0;
-        --bg: #FAF9F6;
-        --white: #ffffff;
-        --border: #E5E7EB;
-        --border-soft: #F3F4F6;
-        --text: #1A1411;
-        --muted: #8A7F77;
-        --label: #374151;
-        --input-bg: #F9FAFB;
-        --card-radius: 20px;
-        --btn-radius: 12px;
+        --primary: #950A1A;
+        --primary-hover: #B8292F;
+        --primary-light: #F7F3EE;
+        --primary-border: #E2BEBC;
+        --green: #1F7A4C;
+        --green-light: #D3F4E0;
+        --green-border: #A7F3D0;
+        --bg: #FDF9F4;
+        --white: #FFFFFF;
+        --border: #E2BEBC;
+        --border-soft: #F1EDE8;
+        --text: #1C1C19;
+        --muted: #5A403F;
+        --label: #1C1C19;
+        --input-bg: #F7F3EE;
     }
 
-    body {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        background-color: var(--bg);
-        color: var(--text);
-    }
-
-    .co-page {
-        background: var(--bg);
+    #hyst-checkout-page {
+        background: #FDF9F4;
+        color: #1C1C19;
+        font-family: 'Work Sans', system-ui, -apple-system, sans-serif;
         min-height: 100vh;
-        padding: 12px 16px 60px;
+        padding-bottom: 48px;
     }
 
-    /* ── HEADER & BREADCRUMB ── */
-    .co-header {
-        max-width: 1200px;
-        margin: 0 auto 12px;
-    }
-    .co-breadcrumb {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 13px;
-        color: var(--muted);
-        margin-bottom: 8px;
-    }
-    .co-breadcrumb a {
-        color: var(--primary);
-        text-decoration: none;
-        font-weight: 600;
-    }
-    .co-header h1 {
-        font-size: clamp(20px, 3vw, 24px);
-        font-weight: 800;
-        color: var(--text);
-        letter-spacing: -0.5px;
+    #hyst-checkout-page .material-symbols-outlined,
+    #mobileFooter .material-symbols-outlined,
+    #foodQualityModal .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
     }
 
-    /* ── LAYOUT WRAPPER ── */
-    .co-wrap {
-        max-width: 1200px;
-        margin: 0 auto;
-        display: grid;
-        grid-template-columns: 1fr 380px;
-        gap: 16px;
-        align-items: start;
+    /* ── SHARED / ADDRESS PARTIAL COMPATIBLE CARD STYLES ── */
+    #hyst-checkout-page .co-card {
+        background: #FFFFFF;
+        border-radius: 20px;
+        padding: 18px 20px;
+        border: 1px solid #E2BEBC;
+        box-shadow: 0 1px 3px rgba(28, 28, 25, 0.03);
     }
-    .co-left { display: flex; flex-direction: column; gap: 12px; }
 
-    /* ── CARDS ── */
-    .co-card {
-        background: var(--white);
-        border-radius: 14px;
-        padding: 14px 18px;
-        border: 1px solid var(--border);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
-    }
-    .co-card-header {
+    #hyst-checkout-page .co-card-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
     }
-    .co-card-title {
-        font-size: 15px;
+
+    #hyst-checkout-page .co-card-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 18px;
         font-weight: 700;
-        color: var(--text);
+        color: #1C1C19;
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
+        letter-spacing: -0.2px;
     }
-    .step-num {
+
+    #hyst-checkout-page .step-num {
         width: 24px;
         height: 24px;
-        background: var(--primary);
-        color: #fff;
-        border-radius: 50%;
+        background: #950A1A;
+        color: #FFFFFF;
+        border-radius: 9999px;
+        font-family: 'Chivo Mono', monospace;
         font-size: 11px;
         font-weight: 700;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
     }
-    .step-meta {
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--muted);
-    }
 
-    /* ── ORDER ITEM ROW ── */
-    .co-item {
+    /* ── ORDER ITEMS ── */
+    #hyst-checkout-page .co-item {
         display: flex;
         gap: 12px;
-        padding: 10px 0;
-        border-bottom: 1px solid var(--border-soft);
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(226, 190, 188, 0.6);
         align-items: flex-start;
     }
-    .co-item:first-child { padding-top: 0; }
-    .co-item:last-child { border-bottom: none; padding-bottom: 0; }
+    #hyst-checkout-page .co-item:first-child { padding-top: 2px; }
+    #hyst-checkout-page .co-item:last-child { border-bottom: none; padding-bottom: 0; }
 
-    .co-item-img {
-        width: 64px;
-        height: 64px;
-        border-radius: 10px;
+    #hyst-checkout-page .co-item-img {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
         object-fit: cover;
-        border: 1px solid var(--border-soft);
-        background: #F3F4F6;
+        border: 1px solid #E2BEBC;
+        background: #F7F3EE;
         flex-shrink: 0;
     }
-    .co-item-body {
+    #hyst-checkout-page .co-item-body {
         flex: 1;
         min-width: 0;
     }
-    .co-item-name {
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--text);
-        line-height: 1.2;
+    #hyst-checkout-page .co-item-name {
+        font-family: 'Outfit', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        color: #1C1C19;
+        line-height: 1.25;
     }
 
-    /* QTY CONTROL */
-    .qty-controls {
+    #hyst-checkout-page .qty-controls {
         display: inline-flex;
         align-items: center;
-        border: 1.5px solid var(--border);
-        border-radius: 8px;
+        border: 1px solid #E2BEBC;
+        border-radius: 9999px;
         overflow: hidden;
-        background: #fff;
+        background: #F7F3EE;
+        padding: 2px;
+        gap: 2px;
     }
-    .qty-btn {
-        width: 24px;
-        height: 24px;
+    #hyst-checkout-page .qty-btn {
+        width: 26px;
+        height: 26px;
+        border-radius: 9999px;
         display: flex;
         align-items: center;
         justify-content: center;
         text-decoration: none;
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 700;
-        color: var(--text);
-        transition: background 0.18s;
+        transition: all 0.15s ease;
     }
-    .qty-btn.minus { background: #F9FAFB; }
-    .qty-btn.plus  { background: var(--primary); color: #fff; }
-    .qty-btn.minus:hover { background: #E5E7EB; }
-    .qty-btn.plus:hover  { background: var(--primary-hover); }
-    .qty-num {
+    #hyst-checkout-page .qty-btn.minus {
+        background: #FFFFFF;
+        color: #1C1C19;
+    }
+    #hyst-checkout-page .qty-btn.plus {
+        background: #950A1A;
+        color: #FFFFFF;
+    }
+    #hyst-checkout-page .qty-btn.minus:hover { background: #F1EDE8; }
+    #hyst-checkout-page .qty-btn.plus:hover { background: #B8292F; }
+    #hyst-checkout-page .qty-num {
         min-width: 24px;
         text-align: center;
+        font-family: 'Chivo Mono', monospace;
         font-size: 12px;
-        font-weight: 700;
-        color: var(--text);
-        padding: 0 2px;
+        font-weight: 600;
+        color: #1C1C19;
     }
 
-    .co-remove-btn {
-        color: #9CA3AF;
-        font-size: 12px;
+    #hyst-checkout-page .co-remove-btn {
+        color: #8E706E;
+        font-size: 11.5px;
         text-decoration: none;
-        font-weight: 500;
-        transition: color 0.18s;
+        font-weight: 600;
+        transition: color 0.15s;
+        white-space: nowrap;
     }
-    .co-remove-btn:hover { color: #DC2626; }
+    #hyst-checkout-page .co-remove-btn:hover { color: #950A1A; }
 
-    /* ── OPTION SELECTORS (ORDER TYPE) ── */
-    .ot-grid {
+    /* ── ORDER TYPE & DELIVERY SCHEDULE GRID (ALSO USED BY address/index.blade.php) ── */
+    #hyst-checkout-page .ot-grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 12px;
+        gap: 10px;
     }
     @media (max-width: 1024px) {
-        .ot-grid {
+        #hyst-checkout-page .ot-grid {
             grid-template-columns: repeat(2, 1fr);
         }
     }
     @media (max-width: 480px) {
-        .ot-grid {
+        #hyst-checkout-page .ot-grid {
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
         }
     }
 
-    .ot-label {
-        border: 2px solid var(--border);
+    #hyst-checkout-page .ot-label,
+    #hyst-checkout-page .dt-label {
+        border: 1.5px solid #E2BEBC;
         border-radius: 14px;
-        padding: 12px 14px;
+        padding: 12px;
         cursor: pointer;
-        transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: all 0.15s ease-out;
         display: flex;
         align-items: center;
         gap: 10px;
-        background: #fff;
+        background: #FFFFFF;
         position: relative;
-        min-height: 72px;
+        min-height: 68px;
         width: 100%;
     }
-    .ot-label input[type=radio] { display: none; }
-    .ot-label:hover { border-color: var(--primary-border); background: var(--primary-light); transform: translateY(-1px); }
-    
-    .ot-label.checked {
-        border-color: var(--primary);
-        background: linear-gradient(135deg, #FFF7F3 0%, #FFEFE6 100%);
-        box-shadow: 0 0 0 2px var(--primary), 0 4px 12px rgba(194, 90, 42, 0.12);
+    #hyst-checkout-page .ot-label input[type=radio],
+    #hyst-checkout-page .dt-label input[type=radio] { display: none; }
+
+    #hyst-checkout-page .ot-label:hover,
+    #hyst-checkout-page .dt-label:hover {
+        border-color: #950A1A;
+        background: #F7F3EE;
     }
-    .ot-label .selected-badge {
+
+    #hyst-checkout-page .ot-label.checked,
+    #hyst-checkout-page .dt-label.checked {
+        border-color: #950A1A;
+        background: #F7F3EE;
+        box-shadow: 0 0 0 1px #950A1A;
+    }
+
+    #hyst-checkout-page .ot-label .selected-badge {
         display: none;
         position: absolute;
         top: 6px;
         right: 6px;
-        background: var(--primary);
-        color: #fff;
-        font-size: 10px;
+        background: #950A1A;
+        color: #FFFFFF;
+        font-size: 9.5px;
         font-weight: 700;
         padding: 2px 7px;
-        border-radius: 20px;
+        border-radius: 9999px;
         line-height: 1.2;
         white-space: nowrap;
-        box-shadow: 0 2px 5px rgba(194, 90, 42, 0.25);
     }
-    .ot-label.checked .selected-badge { display: inline-block; }
-    .ot-label.checked .ot-icon { background: #FFD8C9; }
+    #hyst-checkout-page .ot-label.checked .selected-badge { display: inline-block; }
 
-    .ot-icon {
-        width: 38px;
-        height: 38px;
+    #hyst-checkout-page .ot-icon {
+        width: 36px;
+        height: 36px;
         border-radius: 10px;
-        background: #F3F4F6;
+        background: #F1EDE8;
+        color: #5A403F;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 18px;
         flex-shrink: 0;
+        transition: all 0.15s;
     }
-    .ot-text-wrap {
+    #hyst-checkout-page .ot-label.checked .ot-icon,
+    #hyst-checkout-page .dt-label.checked .ot-icon {
+        background: #FFDAD7;
+        color: #950A1A;
+    }
+
+    #hyst-checkout-page .ot-text-wrap {
         flex: 1;
         min-width: 0;
-        padding-right: 12px;
+        padding-right: 10px;
     }
-    .ot-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.2; }
-    .ot-sub   { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .radio-dot {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        border: 2px solid #D1D5DB;
-        margin-left: auto;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.18s;
-    }
-    .radio-dot::after {
-        content: '';
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #fff;
-        display: none;
-    }
-
-    /* INPUT STYLES */
-    .co-hidden { display: none !important; }
-    .co-input-group { margin-bottom: 14px; }
-    .co-input-group label {
-        display: block;
-        font-size: 13px;
+    #hyst-checkout-page .ot-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 13.5px;
         font-weight: 600;
-        color: var(--label);
-        margin-bottom: 6px;
+        color: #1C1C19;
+        line-height: 1.2;
     }
-    .co-input, .co-textarea {
-        width: 100%;
-        border: 1.5px solid var(--border);
-        border-radius: 12px;
-        padding: 12px 16px;
-        font-size: 14px;
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        color: var(--text);
-        background: var(--input-bg);
-        outline: none;
-        transition: border-color 0.18s, background 0.18s;
+    #hyst-checkout-page .ot-sub {
+        font-size: 11px;
+        color: #5A403F;
+        margin-top: 2px;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
-    .co-input:focus, .co-textarea:focus {
-        border-color: var(--primary);
-        background: var(--white);
-    }
-    .co-textarea { resize: none; height: 84px; }
 
-    /* ── RIGHT COLUMN: SUMMARY ── */
-    .co-right { position: sticky; top: 16px; }
+    #hyst-checkout-page .co-hidden { display: none !important; }
 
-    .co-summary {
-        background: var(--white);
-        border-radius: 14px;
-        padding: 16px;
-        border: 1px solid var(--border);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+    /* Address component inner harmony */
+    #hyst-checkout-page #deliveryFields {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(226, 190, 188, 0.7);
     }
-    .summary-title {
+    #hyst-checkout-page #deliveryFields .section-label {
+        font-family: 'Outfit', sans-serif;
         font-size: 15px;
         font-weight: 700;
-        color: var(--text);
+        color: #1C1C19;
         margin-bottom: 10px;
-        padding-bottom: 8px;
-        border-bottom: 1px solid var(--border-soft);
     }
-    .summary-row {
+    #hyst-checkout-page .address-option-row {
+        border-radius: 12px !important;
+        border-color: #E2BEBC !important;
+        background: #F7F3EE !important;
+    }
+    #hyst-checkout-page .address-option-row.selected {
+        border-color: #950A1A !important;
+        background: #FFFFFF !important;
+        box-shadow: 0 0 0 1px #950A1A !important;
+    }
+    #hyst-checkout-page .co-btn-add-address {
+        border-radius: 9999px !important;
+        border: 1.5px dashed #950A1A !important;
+        color: #950A1A !important;
+        background: #FDF9F4 !important;
+        font-weight: 600 !important;
+    }
+    #hyst-checkout-page .co-btn-add-address:hover {
+        background: #F7F3EE !important;
+    }
+
+    /* Inputs & Promo buttons */
+    #hyst-checkout-page .co-input,
+    #hyst-checkout-page .co-textarea {
+        width: 100%;
+        border: 1px solid #E2BEBC;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 13.5px;
+        font-family: 'Work Sans', sans-serif;
+        color: #1C1C19;
+        background: #FFFFFF;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    #hyst-checkout-page .co-input:focus,
+    #hyst-checkout-page .co-textarea:focus {
+        border-color: #950A1A;
+        box-shadow: 0 0 0 2px rgba(149, 10, 26, 0.12);
+    }
+
+    #hyst-checkout-page .co-promo-btn {
+        width: 84px;
+        flex-shrink: 0;
+        background: #950A1A;
+        color: #FFFFFF;
+        border: none;
+        border-radius: 9999px;
+        padding: 9px 14px;
+        font-family: 'Work Sans', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s;
+        text-align: center;
+    }
+    #hyst-checkout-page .co-promo-btn:hover { background: #B8292F; }
+
+    /* Summary Card */
+    #hyst-checkout-page .co-summary {
+        background: #FFFFFF;
+        border-radius: 24px;
+        padding: 20px;
+        border: 1px solid #E2BEBC;
+        box-shadow: 0 2px 12px rgba(28, 28, 25, 0.04);
+    }
+    #hyst-checkout-page .summary-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
         font-size: 13px;
     }
-    .summary-row .sr-label { color: #4A403A; font-weight: 500; }
-    .summary-row .sr-value { font-weight: 700; color: var(--text); }
-    .summary-row .sr-value.green { color: #1F7A4D; }
-
-    .summary-divider {
-        border: none;
-        border-top: 1px dashed var(--border);
-        margin: 8px 0;
-    }
-
-    .summary-total {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 12px;
-        background: #FAF9F6;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        margin: 10px 0;
-    }
-    .summary-total-label { font-size: 14px; font-weight: 700; color: var(--text); }
-    .summary-total-value {
-        font-size: 22px;
-        font-weight: 800;
-        color: var(--primary);
-    }
-
-    .co-place-btn {
-        width: 100%;
-        background: var(--primary);
-        color: #fff;
-        border: none;
-        border-radius: 10px;
-        padding: 13px;
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 15px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: background 0.18s, transform 0.12s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        text-decoration: none;
-        box-shadow: 0 4px 15px rgba(194, 90, 42, 0.3);
-    }
-    .co-place-btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
-
-    .secure-note {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        margin-top: 8px;
-        font-size: 11px;
-        color: var(--muted);
+    #hyst-checkout-page .summary-row .sr-label {
+        color: #5A403F;
         font-weight: 500;
     }
+    #hyst-checkout-page .summary-row .sr-value {
+        font-family: 'Chivo Mono', monospace;
+        font-weight: 600;
+        color: #1C1C19;
+        font-variant-numeric: tabular-nums;
+    }
+    #hyst-checkout-page .summary-row .sr-value.green { color: #1F7A4C; }
 
-    /* ── MOBILE STICKY FOOTER BAR ── */
+    #hyst-checkout-page .summary-divider {
+        border: none;
+        border-top: 1px dashed #E2BEBC;
+        margin: 10px 0;
+    }
+
+    /* Payment Options */
+    #hyst-checkout-page .pay-option-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border: 1.5px solid #E2BEBC;
+        border-radius: 12px;
+        padding: 14px 16px;
+        cursor: pointer;
+        background: #FFFFFF;
+        transition: all 0.15s ease-out;
+        width: 100%;
+    }
+    #hyst-checkout-page .pay-option-card.checked {
+        border-color: #950A1A;
+        background: #F7F3EE;
+    }
+    #hyst-checkout-page .pay-option-card .pay-check-icon {
+        color: #8E706E;
+        font-variation-settings: 'FILL' 0;
+    }
+    #hyst-checkout-page .pay-option-card.checked .pay-check-icon {
+        color: #950A1A;
+        font-variation-settings: 'FILL' 1;
+    }
+
+    /* Desktop CTA */
+    #hyst-checkout-page .co-place-btn {
+        width: 100%;
+        background: #950A1A;
+        color: #FFFFFF;
+        border: none;
+        border-radius: 9999px;
+        padding: 14px 20px;
+        font-family: 'Work Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s, transform 0.1s;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-decoration: none;
+    }
+    #hyst-checkout-page .co-place-btn:hover { background: #B8292F; }
+    #hyst-checkout-page .co-place-btn:active { transform: scale(0.99); }
+
+    /* Mobile Sticky Bottom Bar */
     .mobile-footer {
         display: none;
         position: fixed;
-        bottom: 0; left: 0; right: 0;
-        background: var(--white);
-        border-top: 1px solid var(--border);
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #FDF9F4;
+        border-top: 1px solid #E2BEBC;
         padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-        z-index: 9999;
-        box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.1);
+        z-index: 9990;
+        box-shadow: 0 -6px 24px rgba(28, 28, 25, 0.08);
     }
     .mobile-footer-inner {
-        max-width: 600px;
+        max-width: 448px;
         margin: 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
     }
-    .mobile-footer-amount {
-        font-size: 22px;
-        font-weight: 800;
-        color: var(--primary);
-        line-height: 1.1;
-    }
-    .mobile-footer-label { font-size: 11px; color: var(--muted); font-weight: 500; }
     .mobile-footer-btn {
-        background: var(--primary);
-        color: #fff;
+        width: 100%;
+        background: #950A1A;
+        color: #FFFFFF;
         border: none;
-        border-radius: 12px;
-        padding: 14px 24px;
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 15px;
-        font-weight: 700;
+        border-radius: 9999px;
+        padding: 14px 20px;
+        font-family: 'Work Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
         cursor: pointer;
         display: flex;
         align-items: center;
-        gap: 8px;
-        box-shadow: 0 4px 15px rgba(194, 90, 42, 0.3);
+        justify-content: space-between;
+        gap: 12px;
+        transition: transform 0.1s ease-out, background 0.15s;
+    }
+    .mobile-footer-btn:active { transform: scale(0.97); }
+    .mobile-footer-amount {
+        font-family: 'Chivo Mono', monospace;
+        font-size: 14px;
+        font-weight: 600;
+        color: #FFFFFF;
+        font-variant-numeric: tabular-nums;
     }
 
-    /* ── RESPONSIVE STYLING (ALL BREAKPOINTS) ── */
-    @media (max-width: 1024px) {
-        .co-wrap { grid-template-columns: 1fr; gap: 14px; }
-        .co-right { position: static; }
+    @media (max-width: 1023px) {
         .mobile-footer { display: block; }
-        .co-page { padding-bottom: 130px; }
+        #hyst-checkout-page { padding-bottom: 120px; }
     }
-
-    @media (max-width: 768px) {
-        .co-header h1 { font-size: 20px; }
-        .co-breadcrumb { font-size: 12px; }
-        .co-card { padding: 16px 14px; border-radius: 14px; }
-    }
-
-    @media (max-width: 580px) {
-        .co-page { padding: 10px 8px 130px; overflow-x: hidden; }
-        .co-card { padding: 14px 12px; border-radius: 12px; }
-        
-        .co-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 0;
-        }
-        .co-item-img { width: 54px; height: 54px; border-radius: 8px; flex-shrink: 0; }
-        .co-item-name { font-size: 13px; line-height: 1.2; }
-        .subtotal-val { font-size: 13.5px; font-weight: 700; }
-        .qty-num { font-size: 12px; min-width: 18px; }
-
-        .pay-option-grid {
-            grid-template-columns: 1fr !important;
-            gap: 10px !important;
-        }
-        .tb-grid {
-            grid-template-columns: repeat(2, 1fr) !important;
-            gap: 10px !important;
-        }
+    @media (min-width: 1024px) {
+        .mobile-footer { display: none !important; }
     }
 
     @media (max-width: 480px) {
-        .ot-grid {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-        }
-        .ot-label {
-            padding: 8px 6px;
-            min-height: 62px;
-            border-radius: 10px;
-            gap: 6px;
-        }
-        .ot-icon {
-            width: 32px;
-            height: 32px;
-            font-size: 15px;
-            border-radius: 8px;
-        }
-        .ot-title { font-size: 11.5px; }
-        .ot-sub   { font-size: 9px; }
-        .ot-label .selected-badge {
-            font-size: 8px;
-            top: 4px;
-            right: 4px;
-            padding: 1px 5px;
-        }
-        
-        .mobile-footer-amount { font-size: 19px; }
-        .mobile-footer-btn { padding: 12px 18px; font-size: 14px; }
-    }
-
-    @media (max-width: 360px) {
-        .tb-grid {
-            grid-template-columns: 1fr !important;
-        }
-        .co-page { padding: 8px 4px 130px; }
-        .co-card { padding: 12px 8px; }
-        .ot-grid {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 6px;
-        }
-        .ot-label { padding: 6px 4px; }
-        .ot-title { font-size: 10.5px; }
-        .ot-sub { font-size: 8px; }
+        #hyst-checkout-page .co-card { padding: 16px; border-radius: 18px; }
+        #hyst-checkout-page .ot-label { padding: 10px 8px; min-height: 60px; gap: 8px; }
+        #hyst-checkout-page .ot-icon { width: 32px; height: 32px; font-size: 16px; }
+        #hyst-checkout-page .ot-title { font-size: 12.5px; }
+        #hyst-checkout-page .ot-sub { font-size: 10px; }
+        #hyst-checkout-page .ot-label .selected-badge { font-size: 8.5px; top: 4px; right: 4px; padding: 1px 5px; }
     }
 
     /* ── FOOD QUALITY DISCLAIMER MODAL ── */
@@ -531,225 +592,206 @@
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(13, 13, 13, 0.65);
+        background: rgba(28, 28, 25, 0.65);
         backdrop-filter: blur(6px);
         -webkit-backdrop-filter: blur(6px);
         z-index: 99999;
         align-items: center;
         justify-content: center;
         padding: 16px;
-        animation: fqFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        animation: fqFadeIn 0.2s ease-out;
     }
-    .fq-modal-overlay.open {
-        display: flex;
-    }
-    @keyframes fqFadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
-    }
+    .fq-modal-overlay.open { display: flex; }
+    @keyframes fqFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
     .fq-modal-card {
-        background: #ffffff;
+        background: #FFFFFF;
         width: 100%;
-        max-width: 520px;
+        max-width: 500px;
         border-radius: 24px;
-        padding: 28px 24px 24px;
+        border: 1px solid #E2BEBC;
+        padding: 26px 24px 22px;
         position: relative;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-        animation: fqSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 25px 50px -12px rgba(28, 28, 25, 0.25);
         max-height: 90vh;
         overflow-y: auto;
-    }
-    @keyframes fqSlideUp {
-        from { opacity: 0; transform: translateY(20px) scale(0.97); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .fq-modal-close {
         position: absolute;
         top: 18px;
         right: 18px;
-        width: 36px;
-        height: 36px;
-        border: none;
-        border-radius: 50%;
-        background: #F3F4F6;
-        color: #4A403A;
-        font-size: 18px;
+        width: 34px;
+        height: 34px;
+        border: 1px solid #E2BEBC;
+        border-radius: 9999px;
+        background: #F7F3EE;
+        color: #5A403F;
+        font-size: 16px;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: background 0.2s, color 0.2s;
     }
-    .fq-modal-close:hover {
-        background: #E5E7EB;
-        color: #111827;
-    }
+    .fq-modal-close:hover { background: #F1EDE8; color: #1C1C19; }
     .fq-badge {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: #FBE9E1;
-        border: 1px solid #FAD7C8;
-        color: #D9582B;
+        background: #D3F4E0;
+        color: #0B3D22;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         padding: 4px 12px;
-        border-radius: 20px;
+        border-radius: 9999px;
         margin-bottom: 12px;
     }
     .fq-title {
+        font-family: 'Outfit', sans-serif;
         font-size: 20px;
-        font-weight: 800;
-        color: #111827;
-        margin-bottom: 8px;
-        letter-spacing: -0.3px;
+        font-weight: 700;
+        color: #1C1C19;
+        margin-bottom: 6px;
     }
     .fq-subtitle {
         font-size: 13.5px;
-        color: #8A7F77;
+        color: #5A403F;
         margin-bottom: 18px;
-        line-height: 1.4;
-    }
-    .fq-disclaimer-box {
-        background: #FFF8F6;
-        border: 1.5px solid #FAD7C8;
-        border-radius: 16px;
-        padding: 16px 18px;
-        margin-bottom: 20px;
-    }
-    .fq-disclaimer-box p {
-        font-size: 13.5px;
-        color: #374151;
-        line-height: 1.55;
-        margin-bottom: 10px;
-    }
-    .fq-disclaimer-box p:last-child {
-        margin-bottom: 0;
-    }
-    .fq-disclaimer-box strong {
-        color: #111827;
-        font-weight: 700;
+        line-height: 1.45;
     }
     .fq-checkbox-card {
         display: flex;
         align-items: flex-start;
         gap: 12px;
         padding: 14px 16px;
-        background: #F9FAFB;
-        border: 1.5px solid #E5E7EB;
+        background: #F7F3EE;
+        border: 1.5px solid #E2BEBC;
         border-radius: 14px;
         cursor: pointer;
-        transition: border-color 0.2s, background 0.2s;
-        margin-bottom: 22px;
+        transition: border-color 0.15s, background 0.15s;
+        margin-bottom: 20px;
         user-select: none;
     }
-    .fq-checkbox-card:hover {
-        border-color: #D9582B;
-        background: #FBE9E1;
-    }
+    .fq-checkbox-card:hover { border-color: #950A1A; }
     .fq-checkbox-card input[type="checkbox"] {
-        width: 20px;
-        height: 20px;
-        accent-color: #D9582B;
+        width: 19px;
+        height: 19px;
+        accent-color: #950A1A;
         cursor: pointer;
         margin-top: 2px;
         flex-shrink: 0;
     }
     .fq-checkbox-card label {
         font-size: 13.5px;
-        font-weight: 600;
-        color: #1F2937;
+        font-weight: 500;
+        color: #1C1C19;
         cursor: pointer;
         line-height: 1.45;
     }
-    .fq-actions {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-    }
+    .fq-actions { display: flex; gap: 10px; align-items: center; }
     .fq-btn-cancel {
         flex: 1;
-        height: 48px;
-        border: 1.5px solid #E5E7EB;
-        border-radius: 14px;
-        background: #ffffff;
-        color: #4A403A;
-        font-size: 14px;
-        font-weight: 700;
+        height: 46px;
+        border: 1px solid #E2BEBC;
+        border-radius: 9999px;
+        background: #FFFFFF;
+        color: #5A403F;
+        font-size: 13.5px;
+        font-weight: 600;
         cursor: pointer;
-        transition: background 0.2s, border-color 0.2s;
     }
-    .fq-btn-cancel:hover {
-        background: #F9FAFB;
-        border-color: #D1D5DB;
-    }
+    .fq-btn-cancel:hover { background: #F7F3EE; }
     .fq-btn-continue {
         flex: 1.5;
-        height: 48px;
+        height: 46px;
         border: none;
-        border-radius: 14px;
-        background: #E5E7EB;
-        color: #9CA3AF;
-        font-size: 14px;
-        font-weight: 700;
+        border-radius: 9999px;
+        background: #E6E2DD;
+        color: #8E706E;
+        font-size: 13.5px;
+        font-weight: 600;
         cursor: not-allowed;
-        transition: all 0.2s ease;
+        transition: all 0.15s ease;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
     }
     .fq-btn-continue.active {
-        background: #D9582B;
-        color: #ffffff;
+        background: #950A1A;
+        color: #FFFFFF;
         cursor: pointer;
-        box-shadow: 0 4px 14px rgba(194, 90, 42, 0.35);
     }
-    .fq-btn-continue.active:hover {
-        background: #a84b20;
-        transform: translateY(-1px);
-    }
-
+    .fq-btn-continue.active:hover { background: #B8292F; }
     @media (max-width: 580px) {
-        .fq-modal-card {
-            padding: 22px 18px 18px;
-            border-radius: 20px;
-        }
-        .fq-actions {
-            flex-direction: column-reverse;
-            gap: 10px;
-        }
-        .fq-btn-cancel, .fq-btn-continue {
-            width: 100%;
-        }
+        .fq-actions { flex-direction: column-reverse; }
+        .fq-btn-cancel, .fq-btn-continue { width: 100%; }
     }
 </style>
 
-<div class="co-page">
+@php
+    $totalItemQty = collect($cart)->sum('quantity');
+    $restaurantCity = $restaurant->city ? ' • ' . $restaurant->city : '';
+    $etaLabel = !empty($restaurant->delivery_time) ? $restaurant->delivery_time : '20–30 min';
+@endphp
 
-    <!-- BREADCRUMB & HEADER -->
-    <div class="co-header">
-        <div class="co-breadcrumb">
-            <a href="/">Home</a> <span>/</span>
-            <a href="{{ url('/restaurant/' . $restaurant->slug) }}">{{ $restaurant->name }}</a> <span>/</span>
-            <span>Checkout</span>
+<div id="hyst-checkout-page">
+
+    <!-- FOCUSED CHECKOUT SUB-BAR (BELOW SITE HEADER) -->
+    <div class="border-b border-light-outline-variant bg-light-surface">
+        <!-- Desktop Sub-Bar -->
+        <div class="hidden lg:flex max-w-6xl mx-auto px-5 py-3 items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <a href="{{ url('/restaurant/' . $restaurant->slug) }}"
+                   class="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 text-light-on-surface hover:bg-light-surface-container transition-colors no-underline">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                    <span class="font-label text-[12px] font-semibold">Back to {{ $restaurant->name }}</span>
+                </a>
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary font-display text-[16px] font-bold">H</span>
+                    <h1 class="font-title text-[18px] font-semibold text-light-on-surface m-0">HYST Checkout</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">lock</span>
+                <span class="font-label text-[12px] font-semibold text-light-on-surface-variant">Worldpay PCI-DSS Encrypted</span>
+            </div>
         </div>
-        <h1>Complete Your Order</h1>
+
+        <!-- Mobile Sub-Bar -->
+        <div class="flex lg:hidden max-w-md mx-auto px-4 py-3 items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <a href="{{ url('/restaurant/' . $restaurant->slug) }}"
+                   aria-label="Back to {{ $restaurant->name }} menu"
+                   class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface shrink-0 no-underline">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                </a>
+                <div class="flex flex-col min-w-0">
+                    <h1 class="font-title text-[17px] font-semibold text-light-on-surface leading-tight m-0">Checkout</h1>
+                    <span class="font-body text-[12px] text-light-on-surface-variant truncate">{{ $restaurant->name }}{{ $restaurantCity }}</span>
+                </div>
+            </div>
+
+            <span class="font-label text-[11px] font-semibold rounded-full bg-success-container text-on-success-container px-3 py-1 shrink-0">
+                0% Platform Fee
+            </span>
+        </div>
     </div>
 
     <form method="POST" action="/place-order" id="checkoutForm">
         @csrf
+        <input type="hidden" name="restaurant_id" value="{{ $restaurant->id }}">
 
-        <div class="co-wrap">
+        <div class="max-w-md lg:max-w-6xl w-full mx-auto px-4 lg:px-5 py-4 lg:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-            <!-- ══════════ LEFT COLUMN ══════════ -->
-            <div class="co-left">
+            <!-- ══════════ LEFT 7 COLUMNS: DELIVERY, ITEMS, NOTES & PAYMENT ══════════ -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
 
                 <!-- ERRORS -->
                 @if ($errors->any())
-                <div style="background:#FEF2F2; border:1px solid #FECACA; color:#DC2626; padding:14px 18px; border-radius:14px; margin-bottom:16px; font-size:14px;">
-                    <strong style="font-weight:700;">Please check the required fields:</strong>
-                    <ul style="margin-top:6px; margin-left:18px;">
+                <div class="rounded-xl bg-light-error-container border border-light-error/30 text-light-on-error-container px-4 py-3.5 text-[13.5px]">
+                    <strong class="font-semibold">Please check the required fields:</strong>
+                    <ul class="mt-1.5 ml-4 list-disc">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -757,151 +799,87 @@
                 </div>
                 @endif
 
-                <input type="hidden" name="restaurant_id" value="{{ $restaurant->id }}">
-
-                <!-- RESTAURANT ADDRESS & 10 MILES RADIUS BANNER -->
-                <div class="co-card" style="background:#FAF6EF; border:1px solid #F0E4D8; margin-bottom:4px;">
-                    <div style="display:flex; align-items:flex-start; gap:14px;">
-                        <div style="width:42px; height:42px; border-radius:12px; background:#D9582B; color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; box-shadow:0 2px 8px rgba(194,90,42,0.25);">
-                            🏪
-                        </div>
-                        <div style="flex:1; min-width:0;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                                <div style="font-weight:800; font-size:16px; color:#111827; font-family:'Plus Jakarta Sans',sans-serif;">{{ $restaurant->name }}</div>
-                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                    <span style="background:#FBE9E1; border:1px solid #FAD7C8; color:#D9582B; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:4px;">
-                                        📍 Max 10 Miles Radius Limit
-                                    </span>
-                                    @if($restaurant->self_delivery && $restaurant->deliveryCharges()->exists())
-                                        @php
-                                            $maxSelfDeliveryMiles = $restaurant->deliveryCharges()->max('to_distance');
-                                        @endphp
-                                        @if($maxSelfDeliveryMiles)
-                                        <span style="background:#ECFDF5; border:1px solid #A7F3D0; color:#047857; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:4px;">
-                                            🛵 Self Delivery: Up to {{ number_format($maxSelfDeliveryMiles, 2) }} Miles
-                                        </span>
-                                        @endif
-                                    @endif
+                <!-- RESTAURANT INFO & DELIVERY ZONE STRIP -->
+                <section aria-label="Restaurant information" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
+                    <div class="flex items-start justify-between gap-3 flex-wrap">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary text-light-on-primary shrink-0">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="font-headline text-[16px] font-bold text-light-on-surface leading-snug">{{ $restaurant->name }}</div>
+                                <div class="font-body text-[12px] text-light-on-surface-variant mt-0.5 leading-snug">
+                                    {{ $restaurant->address ?? 'Main Address' }}@if($restaurant->city), {{ $restaurant->city }}@endif @if($restaurant->postcode), {{ $restaurant->postcode }}@endif, United Kingdom
                                 </div>
                             </div>
-                            <div style="font-size:13px; color:#4A403A; margin-top:4px; line-height:1.4;">
-                                📍 {{ $restaurant->address ?? 'Main Address' }}@if($restaurant->city), {{ $restaurant->city }}@endif @if($restaurant->postcode), {{ $restaurant->postcode }}@endif, United Kingdom
-                            </div>
-                            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
-                                <div style="font-size:12px; color:#8A7F77; background:#fff; padding:6px 12px; border-radius:8px; border:1px solid #E5E7EB; display:inline-block;">
-                                    🇬🇧 Orders in the United Kingdom can only be booked within a <strong>10 Miles radius</strong> of this restaurant.
-                                </div>
-                                @if($restaurant->self_delivery && $restaurant->deliveryCharges()->exists())
-                                    @php
-                                        $maxSelfDeliveryMiles = $restaurant->deliveryCharges()->max('to_distance');
-                                        $minSelfDeliveryMiles = $restaurant->deliveryCharges()->min('from_distance');
-                                    @endphp
-                                    @if($maxSelfDeliveryMiles)
-                                    <div style="font-size:12px; color:#047857; background:#ECFDF5; padding:6px 12px; border-radius:8px; border:1px solid #A7F3D0; display:inline-block;">
-                                        🛵 <strong>Self Delivery Zone:</strong> This restaurant accepts self delivery between <strong>{{ number_format($minSelfDeliveryMiles, 2) }} - {{ number_format($maxSelfDeliveryMiles, 2) }} Miles</strong>.
-                                    </div>
-                                    @endif
-                                @endif
-                            </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- ── STEP 1: ORDER ITEMS ── -->
-                <div class="co-card">
-                    <div class="co-card-header">
-                        <div class="co-card-title">
-                            <span class="step-num">1</span>
-                            <span>Order Items</span>
-                        </div>
-                        <span class="step-meta">
-                            {{ count($cart) }} {{ Str::plural('item', count($cart)) }}
-                        </span>
-                    </div>
-
-                    @forelse($cart as $cartKey => $item)
-                    @php
-                        $offer = $item['offer'];
-                        $itemPrice = ($item['base_price'] ?? 0) + ($item['hyst_charge_per_unit'] ?? 0) + ($item['addon_total'] ?? 0);
-                        $subtotal = $item['subtotal'] ?? ($itemPrice * $item['quantity']);
-                    @endphp
-
-                    <div class="co-item" id="co-item-{{ $cartKey }}" data-key="{{ $cartKey }}">
-                        <!-- ITEM IMAGE -->
-                        <img src="{{ $item['image'] ? config('services.google_drive.image_url') . $item['image'] : asset('default.png') }}"
-                             class="co-item-img"
-                             alt="{{ $item['name'] }}"
-                             loading="lazy">
-
-                        <!-- ITEM BODY -->
-                        <div class="co-item-body">
-                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                                <div>
-                                    <div class="co-item-name" title="{{ $item['name'] }}">{{ $item['name'] }}</div>
-                                    @if(!empty($item['variant_name']))
-                                        <div style="font-size:11px; color:#8A7F77; font-weight:500;">
-                                            Variant: {{ $item['variant_name'] }}
-                                        </div>
-                                    @endif
-                                </div>
-                                <a href="javascript:void(0)" class="co-remove-btn" data-action="remove" data-key="{{ $cartKey }}">Remove ✕</a>
-                            </div>
-
-                            @if(!empty($item['addons']))
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="inline-flex items-center gap-1 rounded-full bg-light-surface-container-low border border-light-outline-variant px-2.5 py-1 font-label text-[11px] font-semibold text-light-primary">
+                                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">location_on</span>
+                                Max 10 Miles Radius
+                            </span>
+                            @if($restaurant->self_delivery && $restaurant->deliveryCharges()->exists())
                                 @php
-                                    $groupedAddons = collect($item['addons'])->groupBy('category_name');
+                                    $maxSelfDeliveryMiles = $restaurant->deliveryCharges()->max('to_distance');
+                                    $minSelfDeliveryMiles = $restaurant->deliveryCharges()->min('from_distance');
                                 @endphp
-                                <div style="margin-top:4px;">
-                                    @foreach($groupedAddons as $category => $addons)
-                                        <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:2px;">
-                                            @foreach($addons as $addon)
-                                                <div style="display:inline-flex; align-items:center; gap:4px; background:#F9FAFB; border:1px solid #E5E7EB; border-radius:10px; padding:2px 6px; font-size:10px;">
-                                                    <span style="width:4px; height:4px; border-radius:50%; background:#D9582B;"></span>
-                                                    <span>{{ $addon['addon_name'] }}</span>
-                                                    <span style="color:#D9582B; font-weight:700;">+£{{ number_format($addon['price'],2) }}</span>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    @endforeach
-                                </div>
+                                @if($maxSelfDeliveryMiles)
+                                <span class="inline-flex items-center gap-1 rounded-full bg-success-container text-on-success-container px-2.5 py-1 font-label text-[11px] font-semibold">
+                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">directions_bike</span>
+                                    Self Delivery: Up to {{ number_format($maxSelfDeliveryMiles, 2) }} mi
+                                </span>
+                                @endif
                             @endif
+                        </div>
+                    </div>
 
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-                                <div class="qty-controls">
-                                    <a href="javascript:void(0)" class="qty-btn minus" data-action="decrease" data-key="{{ $cartKey }}" aria-label="Decrease quantity">−</a>
-                                    <span class="qty-num" id="qty-{{ $cartKey }}" aria-label="Quantity">{{ $item['quantity'] }}</span>
-                                    <a href="javascript:void(0)" class="qty-btn plus" data-action="increase" data-key="{{ $cartKey }}" aria-label="Increase quantity">+</a>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="rounded bg-light-surface-container-low px-3 py-2.5 flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">directions_bike</span>
+                            <div class="min-w-0">
+                                <div class="font-title text-[13px] font-semibold text-light-on-surface truncate">
+                                    {{ $restaurant->self_delivery ? 'Direct Delivery' : 'Uber Direct' }} • {{ $etaLabel }}
                                 </div>
+                                <div class="font-body text-[11.5px] text-light-on-surface-variant truncate">
+                                    {{ $restaurant->self_delivery ? 'Delivered by restaurant team' : 'Live GPS courier tracking' }}
+                                </div>
+                            </div>
+                        </div>
 
-                                <div style="text-align:right;">
-                                    <span style="font-size:10px; color:#9CA3AF; display:block;">Subtotal</span>
-                                    <span style="font-size:15px; font-weight:700; color:#111;" id="item-subtotal-{{ $cartKey }}">£{{ number_format($subtotal, 2) }}</span>
+                        <div class="rounded bg-light-surface-container-low px-3 py-2.5 flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-[18px] text-success shrink-0" aria-hidden="true">verified</span>
+                            <div class="min-w-0">
+                                <div class="font-title text-[13px] font-semibold text-light-on-surface truncate">10 Miles UK Zone</div>
+                                <div class="font-body text-[11.5px] text-light-on-surface-variant truncate">
+                                    @if($restaurant->self_delivery && isset($maxSelfDeliveryMiles) && $maxSelfDeliveryMiles)
+                                        Self zone: {{ number_format($minSelfDeliveryMiles, 2) }}–{{ number_format($maxSelfDeliveryMiles, 2) }} mi
+                                    @else
+                                        Orders valid within 10 miles
+                                    @endif
                                 </div>
                             </div>
                         </div>
                     </div>
+                </section>
 
-                    @empty
-                    <div style="text-align:center; padding:40px 16px;">
-                        <div style="font-size:40px; margin-bottom:10px;">🛒</div>
-                        <h3 style="font-size:18px; font-weight:700; color:#111;">Your Cart is Empty</h3>
-                        <p style="color:#8A7F77; font-size:14px;">Add items to your cart to proceed with checkout.</p>
-                    </div>
-                    @endforelse
-                </div>
-
-                <!-- ── STEP 2: ORDER TYPE ── -->
-                <div class="co-card">
-                    <div class="co-card-title" style="margin-bottom:16px;">
-                        <span class="step-num">2</span>
-                        <span>How would you like your order?</span>
+                <!-- ── STEP 1 / ORDER TYPE & DELIVERY DETAILS ── -->
+                <section aria-label="Delivery details" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="step-num">1</span>
+                            <h2 class="font-headline text-[18px] lg:text-[20px] font-bold text-light-on-surface m-0">Delivery &amp; Order type</h2>
+                        </div>
+                        <span class="font-label text-[12px] font-semibold text-light-primary hidden sm:inline">Choose option</span>
                     </div>
 
                     <div class="ot-grid">
                         @if($restaurant->dine_in)
                         <label class="ot-label" id="ot-dinein">
                             <input type="radio" name="order_type" value="dine_in">
-                            <div class="ot-icon">🍽️</div>
+                            <div class="ot-icon">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant</span>
+                            </div>
                             <div class="ot-text-wrap">
                                 <div class="ot-title">Dine In</div>
                                 <div class="ot-sub">Eat at restaurant</div>
@@ -913,7 +891,9 @@
                         @if($restaurant->table_book)
                         <label class="ot-label" id="ot-tablebook">
                             <input type="radio" name="order_type" value="table_book">
-                            <div class="ot-icon">🪑</div>
+                            <div class="ot-icon">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">table_restaurant</span>
+                            </div>
                             <div class="ot-text-wrap">
                                 <div class="ot-title">Table Booking</div>
                                 <div class="ot-sub">Book a table</div>
@@ -925,10 +905,12 @@
                         @if($restaurant->takeaway)
                         <label class="ot-label" id="ot-takeaway">
                             <input type="radio" name="order_type" value="takeaway">
-                            <div class="ot-icon">🥡</div>
+                            <div class="ot-icon">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+                            </div>
                             <div class="ot-text-wrap">
                                 <div class="ot-title">Takeaway</div>
-                                <div class="ot-sub">Pick up your order</div>
+                                <div class="ot-sub">Pick up order</div>
                             </div>
                             <span class="selected-badge">✓ Selected</span>
                         </label>
@@ -945,7 +927,9 @@
                         @if($showDelivery)
                             <label class="ot-label checked" id="ot-delivery">
                                 <input type="radio" name="order_type" value="delivery" checked>
-                                <div class="ot-icon">🚚</div>
+                                <div class="ot-icon">
+                                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_bike</span>
+                                </div>
                                 <div class="ot-text-wrap">
                                     <div class="ot-title">Home Delivery</div>
                                     <div class="ot-sub">Delivered to door</div>
@@ -956,30 +940,27 @@
                     </div>
 
                     <!-- TABLE BOOKING FIELDS INCLUSION -->
-                    <div id="tableBookingFields" style="display:none; margin-top:20px; padding:20px; background:#FAF5FF; border:1.5px solid #E9D5FF; border-radius:16px;">
-                        <div style="font-size:15px; font-weight:700; color:#581C87; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:18px;">🪑</span> Table Reservation Details
+                    <div id="tableBookingFields" style="display:none;" class="mt-3 p-4 rounded-xl bg-light-surface-container-low border border-light-outline-variant">
+                        <div class="font-title text-[15px] font-semibold text-light-on-surface mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">event_seat</span>
+                            <span>Table Reservation Details</span>
                         </div>
-                        <div class="tb-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
+                        <div class="tb-grid grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label style="display:block; font-size:12px; font-weight:700; color:#4C1D95; margin-bottom:6px;">Booking Date *</label>
-                                <input type="date" name="booking_date" id="booking_date" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d') }}"
-                                       style="width:100%; border:1px solid #D8B4FE; border-radius:10px; padding:10px 12px; font-size:13px; outline:none; background:#fff;">
+                                <label class="block font-label text-[12px] font-semibold text-light-on-surface-variant mb-1.5">Booking Date *</label>
+                                <input type="date" name="booking_date" id="booking_date" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d') }}" class="co-input">
                             </div>
                             <div>
-                                <label style="display:block; font-size:12px; font-weight:700; color:#4C1D95; margin-bottom:6px;">Booking Time *</label>
-                                <input type="time" name="booking_time" id="booking_time" value="19:00"
-                                       style="width:100%; border:1px solid #D8B4FE; border-radius:10px; padding:10px 12px; font-size:13px; outline:none; background:#fff;">
+                                <label class="block font-label text-[12px] font-semibold text-light-on-surface-variant mb-1.5">Booking Time *</label>
+                                <input type="time" name="booking_time" id="booking_time" value="19:00" class="co-input">
                             </div>
                             <div>
-                                <label style="display:block; font-size:12px; font-weight:700; color:#4C1D95; margin-bottom:6px;">Number of People *</label>
-                                <input type="number" name="number_of_people" id="number_of_people" min="1" max="50" value="2" placeholder="e.g. 4"
-                                       style="width:100%; border:1px solid #D8B4FE; border-radius:10px; padding:10px 12px; font-size:13px; outline:none; background:#fff;">
+                                <label class="block font-label text-[12px] font-semibold text-light-on-surface-variant mb-1.5">Number of People *</label>
+                                <input type="number" name="number_of_people" id="number_of_people" min="1" max="50" value="2" placeholder="e.g. 4" class="co-input">
                             </div>
                             <div>
-                                <label style="display:block; font-size:12px; font-weight:700; color:#4C1D95; margin-bottom:6px;">Occasion *</label>
-                                <select name="occasion" id="occasion"
-                                        style="width:100%; border:1px solid #D8B4FE; border-radius:10px; padding:10px 12px; font-size:13px; outline:none; background:#fff;">
+                                <label class="block font-label text-[12px] font-semibold text-light-on-surface-variant mb-1.5">Occasion *</label>
+                                <select name="occasion" id="occasion" class="co-input">
                                     <option value="Birthday">Birthday</option>
                                     <option value="Family Dinner" selected>Family Dinner</option>
                                     <option value="Anniversary">Anniversary</option>
@@ -992,158 +973,309 @@
                         </div>
                     </div>
 
-                    <!-- DELIVERY ADDRESS INCLUSION -->
+                    <!-- DELIVERY ADDRESS & SCHEDULE INCLUSION -->
                     <div id="addressContainer">
                     @auth
-                    
                         @include('front.address.index')
-                      
                     @endauth
-                    
-                    </div>  
-                </div>
+                    </div>
+                </section>
 
-                <!-- ── STEP 3: ORDER DESCRIPTION (OPTIONAL) ── -->
-                <div class="co-card">
-                    <div class="co-card-title" style="margin-bottom:16px;">
-                        <span class="step-num">3</span>
-                        <span>Order Notes <span style="font-size:12px;color:#8A7F77;font-weight:500;">(Optional)</span></span>
+                <!-- ── STEP 2: ORDER ITEMS ── -->
+                <section aria-label="Order items" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="step-num">2</span>
+                            <h2 class="font-headline text-[18px] lg:text-[20px] font-bold text-light-on-surface m-0 truncate">
+                                {{ $restaurant->name }} order ({{ $totalItemQty ?: count($cart) }})
+                            </h2>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="hidden sm:inline font-label text-[12px] font-semibold text-success">True Menu Prices</span>
+                            <a href="{{ url('/restaurant/' . $restaurant->slug) }}" class="font-label text-[12px] font-semibold text-light-primary no-underline hover:underline">
+                                + Add more
+                            </a>
+                        </div>
                     </div>
 
-                    <label
-                        for="description"
-                        style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:8px;">
-                        Special Instructions
-                    </label>
+                    <div class="flex flex-col">
+                    @forelse($cart as $cartKey => $item)
+                    @php
+                        $offer = $item['offer'];
+                        $itemPrice = ($item['base_price'] ?? 0) + ($item['hyst_charge_per_unit'] ?? 0) + ($item['addon_total'] ?? 0);
+                        $subtotal = $item['subtotal'] ?? ($itemPrice * $item['quantity']);
+                    @endphp
 
-                    <textarea
-                        id="description"
-                        name="description"
-                        rows="4"
-                        maxlength="500"
-                        placeholder="Example: No onions, extra spicy, ring the doorbell once, leave at the reception, etc."
-                        style="width:100%;
-                            border:1px solid #E5E7EB;
-                            border-radius:12px;
-                            padding:12px;
-                            font-size:14px;
-                            resize:vertical;
-                            outline:none;
-                            background:#fff;">{{ old('description') }}</textarea>
+                    <div class="co-item" id="co-item-{{ $cartKey }}" data-key="{{ $cartKey }}">
+                        <img src="{{ $item['image'] ? config('services.google_drive.image_url') . $item['image'] : asset('default.png') }}"
+                             class="co-item-img"
+                             alt="{{ $item['name'] }}"
+                             loading="lazy">
 
-                    <div style="display:flex;justify-content:space-between;margin-top:6px;">
-                        <small style="color:#8A7F77;">
-                            Add any notes for the restaurant or delivery partner.
-                        </small>
+                        <div class="co-item-body">
+                            <div class="flex justify-between items-start gap-2">
+                                <div class="min-w-0">
+                                    <div class="co-item-name" title="{{ $item['name'] }}">{{ $item['name'] }}</div>
+                                    @if(!empty($item['variant_name']))
+                                        <div class="font-body text-[12px] text-light-on-surface-variant mt-0.5">
+                                            {{ $item['variant_name'] }}
+                                        </div>
+                                    @endif
+                                </div>
+                                <a href="javascript:void(0)" class="co-remove-btn" data-action="remove" data-key="{{ $cartKey }}">Remove ✕</a>
+                            </div>
 
-                        <small id="description-count" style="color:#9CA3AF;">
-                            0 / 500
+                            @if(!empty($item['addons']))
+                                @php
+                                    $groupedAddons = collect($item['addons'])->groupBy('category_name');
+                                @endphp
+                                <div class="mt-1.5 flex flex-wrap gap-1">
+                                    @foreach($groupedAddons as $category => $addons)
+                                        @foreach($addons as $addon)
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-light-surface-container-low border border-light-outline-variant/60 px-2 py-0.5 text-[11px] text-light-on-surface-variant">
+                                                <span>{{ $addon['addon_name'] }}</span>
+                                                <span class="font-mono text-light-primary font-semibold">+£{{ number_format($addon['price'], 2) }}</span>
+                                            </span>
+                                        @endforeach
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            <div class="flex justify-between items-center mt-2.5">
+                                <div class="qty-controls">
+                                    <a href="javascript:void(0)" class="qty-btn minus" data-action="decrease" data-key="{{ $cartKey }}" aria-label="Decrease quantity">−</a>
+                                    <span class="qty-num" id="qty-{{ $cartKey }}" aria-label="Quantity">{{ $item['quantity'] }}</span>
+                                    <a href="javascript:void(0)" class="qty-btn plus" data-action="increase" data-key="{{ $cartKey }}" aria-label="Increase quantity">+</a>
+                                </div>
+
+                                <div class="text-right">
+                                    <span class="font-mono text-[14px] font-semibold text-light-on-surface tabular-nums" id="item-subtotal-{{ $cartKey }}">£{{ number_format($subtotal, 2) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @empty
+                    <div class="text-center py-8 px-4">
+                        <span class="material-symbols-outlined text-[40px] text-light-outline mb-2" aria-hidden="true">shopping_bag</span>
+                        <h3 class="font-title text-[17px] font-bold text-light-on-surface">Your Cart is Empty</h3>
+                        <p class="font-body text-[13px] text-light-on-surface-variant mt-1">Add items to your cart to proceed with checkout.</p>
+                    </div>
+                    @endforelse
+                    </div>
+                </section>
+
+                <!-- ── STEP 3: ORDER NOTES & DELIVERY HANDOVER ── -->
+                <section aria-label="Order notes and courier instructions" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="step-num">3</span>
+                            <h2 class="font-headline text-[18px] lg:text-[20px] font-bold text-light-on-surface m-0">
+                                Order Notes <span class="font-body text-[12px] text-light-on-surface-variant font-normal">(Optional)</span>
+                            </h2>
+                        </div>
+                        <small id="description-count" class="font-mono text-[11px] text-light-outline tabular-nums">0 / 500</small>
+                    </div>
+
+                    <div>
+                        <label for="description" class="block font-label text-[12.5px] font-semibold text-light-on-surface-variant mb-1.5">
+                            Special Instructions
+                        </label>
+                        <textarea id="description"
+                                  name="description"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Example: No onions, extra spicy, ring the doorbell once, leave at reception..."
+                                  class="co-textarea">{{ old('description') }}</textarea>
+                        <small class="block font-body text-[11.5px] text-light-on-surface-variant mt-1">
+                            Add any kitchen or courier instructions for this order.
                         </small>
                     </div>
 
                     @if(!$restaurant->self_delivery)
                     <!-- Delivery Options (Uber Direct) -->
-                    <div id="uberDeliveryOptions" style="margin-top:20px; padding-top:16px; border-top:1px solid #F3F4F6; display:none;">
-                        <div style="font-size:13px; font-weight:700; color:#1F2937; margin-bottom:12px; display:flex; align-items:center; gap:6px;">
-                            <span>🚚 Delivery Options & Instructions</span>
+                    <div id="uberDeliveryOptions" style="display:none;" class="mt-2 pt-3 border-t border-light-outline-variant/60">
+                        <div class="font-title text-[14px] font-semibold text-light-on-surface mb-2.5 flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[17px] text-light-primary" aria-hidden="true">local_shipping</span>
+                            <span>Uber Direct Handover Options</span>
                         </div>
 
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                             <div>
-                                <label for="deliverable_action" style="display:block; font-size:12px; font-weight:600; color:#4A403A; margin-bottom:4px;">
+                                <label for="deliverable_action" class="block font-label text-[12px] font-semibold text-light-on-surface-variant mb-1">
                                     Dropoff Handover
                                 </label>
-                                <select id="deliverable_action" name="deliverable_action" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 10px; font-size:13px; outline:none; background:#fff; cursor:pointer;">
-                                    <option value="deliverable_action_meet_at_door" selected>🚪 Meet at door</option>
-                                    <option value="deliverable_action_leave_at_door">📦 Leave at door</option>
+                                <select id="deliverable_action" name="deliverable_action" class="co-input cursor-pointer">
+                                    <option value="deliverable_action_meet_at_door" selected>Meet at door</option>
+                                    <option value="deliverable_action_leave_at_door">Leave at door</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label for="undeliverable_action" style="display:block; font-size:12px; font-weight:600; color:#4A403A; margin-bottom:4px;">
+                                <label for="undeliverable_action" class="block font-label text-[12px] font-semibold text-light-on-surface-variant mb-1">
                                     If Not Answered
                                 </label>
-                                <select id="undeliverable_action" name="undeliverable_action" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 10px; font-size:13px; outline:none; background:#fff; cursor:pointer;">
-                                    <option value="leave_at_door" selected>📦 Leave at door</option>
-                                    <option value="return">↩️ Return to restaurant</option>
+                                <select id="undeliverable_action" name="undeliverable_action" class="co-input cursor-pointer">
+                                    <option value="leave_at_door" selected>Leave at door</option>
+                                    <option value="return">Return to restaurant</option>
                                 </select>
                             </div>
                         </div>
 
                         <div>
-                            <label for="dropoff_notes" style="display:block; font-size:12px; font-weight:600; color:#4A403A; margin-bottom:4px;">
+                            <label for="dropoff_notes" class="block font-label text-[12px] font-semibold text-light-on-surface-variant mb-1">
                                 Courier Dropoff Instructions
                             </label>
-                            <input type="text" id="dropoff_notes" name="dropoff_notes" placeholder="e.g. Ring bell, gate code 1234, 2nd floor black door" maxlength="255" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:13px; outline:none; background:#fff;">
+                            <input type="text" id="dropoff_notes" name="dropoff_notes" placeholder="e.g. Ring bell, gate code 1234, 2nd floor black door" maxlength="255" class="co-input">
                         </div>
                     </div>
                     @endif
-                </div>
+                </section>
 
-                <!-- Hidden Payment Method (Always Online) -->
+                <!-- Hidden Payment Method (Always Online Worldpay) -->
                 <input type="hidden" name="payment_method" value="online">
                 <input type="hidden" name="amount" value="{{ $finalTotal }}">
                 <input type="hidden" name="service_charge" value="{{ $serviceCharge }}">
                 <input type="hidden" name="hyst_charge" value="{{ $hystCharge }}">
 
-                @if(auth()->check() && auth()->user()->worldpay_unique_reference)
-                    <div class="co-card" style="margin-top:16px;">
-                        <div class="co-card-title" style="margin-bottom:14px;">
-                            <span>💳 Payment Card Option</span>
-                        </div>
-                        <div class="pay-option-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
-                            <label class="pay-option-card checked" id="payOptionSaved" style="display:flex !important; justify-content:flex-start !important; align-items:center !important; gap:12px !important; border:2px solid var(--primary); border-radius:12px; padding:12px 14px; cursor:pointer; background:linear-gradient(135deg, #FFF7F3 0%, #FFEFE6 100%); position:relative; width:100%;">
-                                <input type="radio" name="use_saved_card" value="1" checked style="accent-color:#D9582B; width:18px; height:18px; flex-shrink:0;">
-                                <div style="display:flex; flex-direction:column; gap:2px; text-align:left; flex:1;">
-                                    <span style="font-size:13px; font-weight:700; color:#1F2937;">💳 Pay with Saved Card</span>
-                                    <span style="font-size:11px; color:#8A7F77;">Use your saved card details</span>
-                                </div>
-                            </label>
-                            <label class="pay-option-card" id="payOptionNew" style="display:flex !important; justify-content:flex-start !important; align-items:center !important; gap:12px !important; border:2px solid #E5E7EB; border-radius:12px; padding:12px 14px; cursor:pointer; background:#fff; position:relative; width:100%;">
-                                <input type="radio" name="use_saved_card" value="0" style="accent-color:#D9582B; width:18px; height:18px; flex-shrink:0;">
-                                <div style="display:flex; flex-direction:column; gap:2px; text-align:left; flex:1;">
-                                    <span style="font-size:13px; font-weight:700; color:#1F2937;">➕ Pay with New Card</span>
-                                    <span style="font-size:11px; color:#8A7F77;">Enter credit or debit card details</span>
-                                </div>
-                            </label>
-                        </div>
+                <!-- ── STEP 4: PAYMENT METHOD (WORLDPAY) ── -->
+                <section aria-label="Payment method" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="font-headline text-[18px] lg:text-[20px] font-bold text-light-on-surface m-0">Payment method</h2>
+                        <span class="font-label text-[12px] font-semibold text-light-on-surface-variant inline-flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[15px] text-success" aria-hidden="true">verified_user</span>
+                            PCI-DSS Secured
+                        </span>
                     </div>
-                @else
-                    <input type="hidden" name="use_saved_card" value="0">
-                @endif
+
+                    @if(auth()->check() && auth()->user()->worldpay_unique_reference)
+                        <div class="pay-option-grid grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="pay-option-card checked" id="payOptionSaved">
+                                <input type="radio" name="use_saved_card" value="1" checked class="sr-only">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">credit_card</span>
+                                    <div class="flex flex-col min-w-0">
+                                        <span class="font-label text-[13.5px] font-semibold text-light-on-surface truncate">Pay with Saved Card</span>
+                                        <span class="font-body text-[11px] text-light-on-surface-variant truncate">Worldpay vaulted card</span>
+                                    </div>
+                                </div>
+                                <span class="material-symbols-outlined pay-check-icon text-[20px] shrink-0" aria-hidden="true">check_circle</span>
+                            </label>
+
+                            <label class="pay-option-card" id="payOptionNew">
+                                <input type="radio" name="use_saved_card" value="0" class="sr-only">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="material-symbols-outlined text-[20px] text-light-on-surface shrink-0" aria-hidden="true">add_card</span>
+                                    <div class="flex flex-col min-w-0">
+                                        <span class="font-label text-[13.5px] font-semibold text-light-on-surface truncate">Pay with New Card</span>
+                                        <span class="font-body text-[11px] text-light-on-surface-variant truncate">Enter debit or credit card</span>
+                                    </div>
+                                </div>
+                                <span class="material-symbols-outlined pay-check-icon text-[20px] shrink-0" aria-hidden="true">radio_button_unchecked</span>
+                            </label>
+                        </div>
+                    @else
+                        <input type="hidden" name="use_saved_card" value="0">
+                        <div class="rounded bg-light-surface-container-low border border-light-primary p-3.5 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">credit_card</span>
+                                <div class="flex flex-col min-w-0">
+                                    <span class="font-label text-[13.5px] font-semibold text-light-on-surface">Pay with Worldpay (Card / Online)</span>
+                                    <span class="font-body text-[11.5px] text-light-on-surface-variant">Secure encrypted card checkout on next step</span>
+                                </div>
+                            </div>
+                            <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+                        </div>
+                    @endif
+                </section>
 
             </div>
             <!-- ══════════ END LEFT ══════════ -->
 
 
-            <!-- ══════════ RIGHT COLUMN: SUMMARY ══════════ -->
-            <div class="co-right">
-                <div class="co-summary">
-                    <div class="summary-title" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; padding-bottom:12px;">
-                        <span>Order Summary</span>
-                        <span style="font-size:12px; font-weight:600; color:var(--primary);">
-                            {{ count($cart) }} {{ Str::plural('item', count($cart)) }}
-                        </span>
+            <!-- ══════════ RIGHT 5 COLUMNS: FEE COMPARISON, PROMOS & ORDER SUMMARY ══════════ -->
+            <aside class="lg:col-span-5 lg:sticky lg:top-6 flex flex-col gap-4">
+                <div class="co-summary flex flex-col gap-4">
+
+                    <!-- FEE COMPARISON CARD -->
+                    <div class="flex flex-col gap-3 pb-3 border-b border-light-outline-variant">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="font-label text-[11px] font-semibold text-success uppercase tracking-wide block">0% Commission Breakdown</span>
+                                <h2 class="font-headline text-[19px] font-bold text-light-on-surface m-0">Fee comparison</h2>
+                            </div>
+                            <span id="feeCompareSaveBadge" class="font-mono text-[12px] font-semibold rounded-full bg-success-container text-on-success-container px-3 py-1 tabular-nums shrink-0">
+                                Save £0.00
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <!-- HYST Direct -->
+                            <div class="rounded-lg bg-success-container p-3 flex flex-col gap-1.5">
+                                <span class="font-label text-[12px] font-semibold text-on-success-container">HYST Direct</span>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-body text-[11.5px] text-on-success-container">Menu</span>
+                                    <span id="compareHystMenu" class="font-mono text-[12.5px] font-semibold text-on-success-container tabular-nums">£{{ number_format($originalTotal, 2) }}</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-body text-[11.5px] text-on-success-container">Delivery</span>
+                                    <span id="compareHystDelivery" class="font-mono text-[12.5px] font-semibold text-on-success-container tabular-nums">£0.00</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-body text-[11.5px] text-on-success-container">Op. fee</span>
+                                    <span id="compareHystFee" class="font-mono text-[12.5px] font-semibold text-on-success-container tabular-nums">£0.00</span>
+                                </div>
+                                <div class="flex items-center justify-between pt-1.5 border-t border-on-success-container/20">
+                                    <span class="font-label text-[13px] font-semibold text-on-success-container">Total</span>
+                                    <span id="compareHystTotal" class="font-title text-[16px] font-bold text-on-success-container tabular-nums">£{{ number_format($finalTotal, 2) }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Major Apps Comparison -->
+                            <div class="rounded-lg bg-light-surface-container p-3 flex flex-col gap-1.5">
+                                <span class="font-label text-[12px] font-semibold text-light-on-surface-variant">Major Apps</span>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-body text-[11.5px] text-light-on-surface-variant">+21% est.</span>
+                                    <span id="compareAppMenu" class="font-mono text-[12.5px] font-semibold text-light-on-surface-variant tabular-nums">£{{ number_format($originalTotal * 1.21, 2) }}</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-body text-[11.5px] text-light-on-surface-variant">Delivery</span>
+                                    <span id="compareAppDelivery" class="font-mono text-[12.5px] font-semibold text-light-on-surface-variant tabular-nums">£2.49</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-body text-[11.5px] text-light-on-surface-variant">Service</span>
+                                    <span id="compareAppService" class="font-mono text-[12.5px] font-semibold text-light-on-surface-variant tabular-nums">£1.95</span>
+                                </div>
+                                <div class="flex items-center justify-between pt-1.5 border-t border-light-outline-variant">
+                                    <span class="font-label text-[13px] font-semibold text-light-on-surface-variant">Total</span>
+                                    <span id="compareAppTotal" class="font-title text-[16px] font-bold text-light-on-surface-variant line-through tabular-nums">£{{ number_format(($originalTotal * 1.21) + 2.49 + 1.95, 2) }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p id="compareSubtotalNote" class="font-body text-[12px] text-light-on-surface-variant m-0 text-center">
+                            100% of your £{{ number_format($originalTotal, 2) }} food subtotal goes straight to {{ $restaurant->name }}.
+                        </p>
                     </div>
 
                     <!-- ── LOYALTY REWARDS BANNER ── -->
                     @if(isset($activeLoyaltyReward) && $activeLoyaltyReward)
                         @php
-                            $rewardValueText = $activeLoyaltyReward->reward_type === 'percentage' 
-                                ? number_format($activeLoyaltyReward->reward_value, 0) . '% OFF' 
+                            $rewardValueText = $activeLoyaltyReward->reward_type === 'percentage'
+                                ? number_format($activeLoyaltyReward->reward_value, 0) . '% OFF'
                                 : '£' . number_format($activeLoyaltyReward->reward_value, 2) . ' OFF';
                             $loyaltyApplied = (isset($loyaltyDiscount) && $loyaltyDiscount > 0);
                         @endphp
-                        <div style="background: {{ $loyaltyApplied ? '#ECFDF5' : '#FEF3C7' }}; border:1.5px solid {{ $loyaltyApplied ? '#10B981' : '#F59E0B' }}; border-radius:14px; padding:14px; margin-bottom:16px;">
-                            <div style="font-size:13px; font-weight:700; color: {{ $loyaltyApplied ? '#065F46' : '#92400E' }}; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <div style="background: {{ $loyaltyApplied ? '#D3F4E0' : '#FEF3C7' }}; border:1px solid {{ $loyaltyApplied ? '#1F7A4C' : '#F59E0B' }}; border-radius:14px; padding:12px 14px;">
+                            <div style="font-size:13px; font-weight:700; color: {{ $loyaltyApplied ? '#0B3D22' : '#92400E' }}; display:flex; align-items:center; justify-content:space-between; gap:6px;">
                                 <span>🎁 Active Loyalty Reward Available</span>
-                                <span style="background: {{ $loyaltyApplied ? '#10B981' : '#F59E0B' }}; color:#fff; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800;">-{{ $rewardValueText }}</span>
+                                <span style="background: {{ $loyaltyApplied ? '#1F7A4C' : '#D99B26' }}; color:#fff; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">-{{ $rewardValueText }}</span>
                             </div>
-                            <p style="font-size:12px; color: {{ $loyaltyApplied ? '#047857' : '#B45309' }}; margin:6px 0 0 0; line-height:1.4;">
+                            <p style="font-size:12px; color: {{ $loyaltyApplied ? '#0B3D22' : '#92400E' }}; margin:6px 0 0 0; line-height:1.4;">
                                 @if($loyaltyApplied)
                                     You earned a {{ $rewardValueText }} reward from a previous qualifying order at {{ $restaurant->name }}. It has been automatically applied to this order!
                                 @else
-                                    You have a {{ $rewardValueText }} reward available! Since your subtotal is already fully covered by another offer discount, your reward remains saved in your account for your next order.
+                                    You have a {{ $rewardValueText }} reward available! Since your subtotal is already covered by another offer discount, it remains saved for your next order.
                                 @endif
                             </p>
                             @if($loyaltyApplied)
@@ -1152,19 +1284,19 @@
                         </div>
                     @elseif(isset($loyaltyRule) && $loyaltyRule && $loyaltyRule->is_active)
                         @php
-                            $ruleRewardText = $loyaltyRule->reward_type === 'percentage' 
-                                ? number_format($loyaltyRule->reward_value, 0) . '% reward' 
+                            $ruleRewardText = $loyaltyRule->reward_type === 'percentage'
+                                ? number_format($loyaltyRule->reward_value, 0) . '% reward'
                                 : '£' . number_format($loyaltyRule->reward_value, 2) . ' reward';
                             $isQualifiedForReward = ($originalTotal >= $loyaltyRule->minimum_order_amount);
                         @endphp
                         <div id="loyaltyRuleBox"
                              data-min="{{ $loyaltyRule->minimum_order_amount }}"
                              data-reward="{{ $ruleRewardText }}"
-                             style="background: {{ $isQualifiedForReward ? '#ECFDF5' : '#EFF6FF' }}; border: 1px solid {{ $isQualifiedForReward ? '#10B981' : '#3B82F6' }}; border-radius:14px; padding:12px 14px; margin-bottom:16px;">
-                            <div id="loyaltyRuleTitle" style="font-size:12.5px; font-weight:700; color: {{ $isQualifiedForReward ? '#065F46' : '#1E40AF' }}; display:flex; align-items:center; gap:6px;">
-                                <span>{{ $isQualifiedForReward ? '🎉 Congratulations! You have qualified for Loyalty Rewards.' : '⭐ Loyalty Rewards Opportunity' }}</span>
+                             style="background: {{ $isQualifiedForReward ? '#D3F4E0' : '#F7F3EE' }}; border: 1px solid {{ $isQualifiedForReward ? '#1F7A4C' : '#E2BEBC' }}; border-radius:14px; padding:12px 14px;">
+                            <div id="loyaltyRuleTitle" style="font-size:12.5px; font-weight:700; color: {{ $isQualifiedForReward ? '#0B3D22' : '#1C1C19' }}; display:flex; align-items:center; gap:6px;">
+                                <span>{{ $isQualifiedForReward ? '🎉 Congratulations! You qualified for Loyalty Rewards.' : '⭐ Loyalty Rewards Opportunity' }}</span>
                             </div>
-                            <p id="loyaltyRuleDesc" style="font-size:12px; color: {{ $isQualifiedForReward ? '#047857' : '#1D4ED8' }}; margin:4px 0 0 0; line-height:1.4;">
+                            <p id="loyaltyRuleDesc" style="font-size:12px; color: {{ $isQualifiedForReward ? '#0B3D22' : '#5A403F' }}; margin:4px 0 0 0; line-height:1.4;">
                                 @if($isQualifiedForReward)
                                     Complete this order to earn a <strong>{{ $ruleRewardText }}</strong> for your next order!
                                 @else
@@ -1174,191 +1306,174 @@
                         </div>
                     @endif
 
-                    <!-- ── PROMOTIONS & REFERRALS (UPPER SIDE) ── -->
-                    <div style="background:#FAF9F6; border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px;">
-                        <div style="font-size:13px; font-weight:700; color:#374151; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
-                            <span>🏷️ Have a Referral Code, Coupon, or Gift Card?</span>
+                    <!-- ── PROMOTIONS & REFERRALS ── -->
+                    <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2.5">
+                        <div class="font-title text-[13.5px] font-semibold text-light-on-surface flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">sell</span>
+                            <span>Referral Code, Coupon or Gift Card</span>
                         </div>
 
-                        <!-- Dedicated Referral Code Input -->
-                        <div style="margin-bottom:12px; padding:10px; background:#FBE9E1; border:1px dashed #D9582B; border-radius:10px;">
-                            <label style="display:block; font-size:11px; font-weight:700; color:#D9582B; margin-bottom:4px; text-transform:uppercase;">
-                                🎁 Referral Code from a Friend
+                        <!-- Referral Code Input -->
+                        <div class="p-2.5 rounded bg-light-surface-container-lowest border border-dashed border-light-outline-variant">
+                            <label for="referral_code_input" class="block font-label text-[10.5px] font-semibold text-light-primary uppercase mb-1">
+                                Referral Code from a Friend
                             </label>
-                            <div style="display:flex; gap:8px;">
-                                <input type="text" id="referral_code_input" class="co-input" placeholder="Enter Referral Code (e.g. ALEX-9821)" style="text-transform:uppercase; padding:9px 12px; font-size:13px; background:#fff; border:1px solid #FAD7C8;">
-                                <button type="button" id="applyReferralCode" class="co-place-btn" style="width:90px; padding:9px 12px; font-size:12px; background:#D9582B; box-shadow:none;">
-                                    Apply
-                                </button>
+                            <div class="flex gap-2">
+                                <input type="text" id="referral_code_input" class="co-input uppercase text-[12.5px]" placeholder="Enter Referral Code (e.g. ALEX-9821)">
+                                <button type="button" id="applyReferralCode" class="co-promo-btn">Apply</button>
                             </div>
-                            <div id="referralMessage" style="margin-top:6px; font-size:12px; font-weight:600;"></div>
+                            <div id="referralMessage" class="mt-1 text-[11.5px] font-semibold"></div>
                         </div>
 
                         <!-- Coupon Input -->
-                        <div style="margin-bottom:10px;">
-                            <div style="display:flex; gap:8px;">
-                                <input type="text" id="coupon_code" class="co-input" placeholder="Coupon Code" style="text-transform:uppercase; padding:9px 12px; font-size:13px; background:#fff;">
-                                <button type="button" id="applyCoupon" class="co-place-btn" style="width:90px; padding:9px 12px; font-size:12px; box-shadow:none;">
-                                    Apply
-                                </button>
+                        <div>
+                            <div class="flex gap-2">
+                                <input type="text" id="coupon_code" class="co-input uppercase text-[12.5px]" placeholder="Coupon Code">
+                                <button type="button" id="applyCoupon" class="co-promo-btn">Apply</button>
                             </div>
-                            <div id="couponMessage" style="margin-top:6px; font-size:12px; font-weight:600;"></div>
+                            <div id="couponMessage" class="mt-1 text-[11.5px] font-semibold"></div>
                         </div>
 
                         <!-- Gift Card Input -->
                         <div>
-                            <div style="display:flex; gap:8px;">
-                                <input type="text" id="gift_card_code" class="co-input" placeholder="Gift Card Code" style="text-transform:uppercase; padding:9px 12px; font-size:13px; background:#fff;">
-                                <button type="button" id="applyGiftCard" class="co-place-btn" style="width:90px; padding:9px 12px; font-size:12px; background:#374151; box-shadow:none;">
-                                    Apply
-                                </button>
+                            <div class="flex gap-2">
+                                <input type="text" id="gift_card_code" class="co-input uppercase text-[12.5px]" placeholder="Gift Card Code">
+                                <button type="button" id="applyGiftCard" class="co-promo-btn" style="background:#31302D;">Apply</button>
                             </div>
-                            <div id="giftCardMessage" style="margin-top:6px; font-size:12px; font-weight:600;"></div>
+                            <div id="giftCardMessage" class="mt-1 text-[11.5px] font-semibold"></div>
                         </div>
                     </div>
 
-                    @foreach($cart as $cartKey => $item)
-                    @php
-                        $itemPrice = ($item['base_price'] ?? 0) + ($item['hyst_charge_per_unit'] ?? 0) + ($item['addon_total'] ?? 0);
-                        $subtotal = $item['subtotal'] ?? ($itemPrice * $item['quantity']);
-                    @endphp
-                    <div class="summary-row" id="summary-item-{{ $cartKey }}" style="font-size:13px;">
-                        <span class="sr-label" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:8px;">
-                            {{ $item['name'] }} <span id="summary-qty-{{ $cartKey }}" style="color:#9CA3AF;">×{{ $item['quantity'] }}</span>
-                        </span>
-                        <span class="sr-value" id="summary-subtotal-{{ $cartKey }}">£{{ number_format($subtotal, 2) }}</span>
-                    </div>
-                    @endforeach
+                    <!-- ── ITEMIZED SUMMARY & CHARGES ── -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-title text-[14px] font-semibold text-light-on-surface">Order Summary</span>
+                            <span class="font-label text-[12px] font-semibold text-light-primary">{{ count($cart) }} {{ Str::plural('item', count($cart)) }}</span>
+                        </div>
 
-                    <hr class="summary-divider">
+                        @foreach($cart as $cartKey => $item)
+                        @php
+                            $itemPrice = ($item['base_price'] ?? 0) + ($item['hyst_charge_per_unit'] ?? 0) + ($item['addon_total'] ?? 0);
+                            $subtotal = $item['subtotal'] ?? ($itemPrice * $item['quantity']);
+                        @endphp
+                        <div class="summary-row" id="summary-item-{{ $cartKey }}">
+                            <span class="sr-label truncate pr-2 flex-1">
+                                {{ $item['name'] }} <span id="summary-qty-{{ $cartKey }}" class="text-light-outline">×{{ $item['quantity'] }}</span>
+                            </span>
+                            <span class="sr-value" id="summary-subtotal-{{ $cartKey }}">£{{ number_format($subtotal, 2) }}</span>
+                        </div>
+                        @endforeach
 
-                    <!-- Breakdown Rows -->
-                    <div class="summary-row">
-                        <span class="sr-label">Cart Subtotal</span>
-                        <span class="sr-value" id="cartSubtotalText">£{{ number_format($originalTotal, 2) }}</span>
-                    </div>
+                        <hr class="summary-divider">
 
-                    @if(isset($discount) && $discount > 0)
                         <div class="summary-row">
-                            <span class="sr-label" style="color:#D9582B;">
-                                🎉 Offer Discount
-                                @if(isset($orderOffer) && $orderOffer)
-                                    ({{ $orderOffer->title }})
-                                @endif
-                            </span>
-                            <span class="sr-value green">
-                                -£{{ number_format($discount, 2) }}
-                            </span>
+                            <span class="sr-label">Cart Subtotal</span>
+                            <span class="sr-value" id="cartSubtotalText">£{{ number_format($originalTotal, 2) }}</span>
                         </div>
-                    @endif
 
-                    @if(isset($loyaltyDiscount) && $loyaltyDiscount > 0)
+                        @if(isset($discount) && $discount > 0)
+                            <div class="summary-row">
+                                <span class="sr-label text-light-primary">
+                                    Offer Discount
+                                    @if(isset($orderOffer) && $orderOffer)
+                                        ({{ $orderOffer->title }})
+                                    @endif
+                                </span>
+                                <span class="sr-value green">-£{{ number_format($discount, 2) }}</span>
+                            </div>
+                        @endif
+
+                        @if(isset($loyaltyDiscount) && $loyaltyDiscount > 0)
+                            <div class="summary-row">
+                                <span class="sr-label text-success font-semibold">Loyalty Reward Discount</span>
+                                <span class="sr-value green">-£{{ number_format($loyaltyDiscount, 2) }}</span>
+                            </div>
+                        @endif
+
+                        <div class="summary-row" id="referralRow" style="display:none;">
+                            <span class="sr-label text-light-primary font-semibold">Referral Discount</span>
+                            <span class="sr-value green" id="referralDiscountText">-£0.00</span>
+                        </div>
+
+                        <div class="summary-row" id="couponRow" style="display:none;">
+                            <span class="sr-label text-success font-semibold">Coupon Discount</span>
+                            <span class="sr-value green" id="couponDiscountText">-£0.00</span>
+                        </div>
+
+                        <div class="summary-row" id="giftCardRow" style="display:none;">
+                            <span class="sr-label text-success font-semibold">Gift Card</span>
+                            <span class="sr-value green" id="giftCardDiscountText">-£0.00</span>
+                        </div>
+
+                        <div class="summary-row" id="deliveryChargeRow">
+                            <span class="sr-label">Delivery Charge</span>
+                            <span class="sr-value" id="deliveryChargeText">£0.00</span>
+                        </div>
+
+                        <div class="summary-row" id="handlingChargeRow" style="display:none;">
+                            <span class="sr-label">Handling Charge</span>
+                            <span class="sr-value" id="handlingChargeText">£0.00</span>
+                        </div>
+
                         <div class="summary-row">
-                            <span class="sr-label" style="color:#059669; font-weight:600;">
-                                🎁 Loyalty Reward Discount
-                            </span>
-                            <span class="sr-value green" style="color:#059669; font-weight:700;">
-                                -£{{ number_format($loyaltyDiscount, 2) }}
-                            </span>
+                            <span class="sr-label">Operation Charge</span>
+                            <span class="sr-value" id="hystChargeText">£0.00</span>
                         </div>
-                    @endif
 
-                    <div class="summary-row" id="referralRow" style="display:none;">
-                        <span class="sr-label" style="color:#D9582B; font-weight:600;">
-                            🎁 Referral Discount
-                        </span>
-                        <span class="sr-value green" id="referralDiscountText" style="color:#D9582B; font-weight:700;">
-                            -£0.00
-                        </span>
-                    </div>
+                        <!-- Hidden Price State Inputs -->
+                        <input type="hidden" id="raw_cart_subtotal" value="{{ $originalTotal }}">
+                        <input type="hidden" id="offer_discount" value="{{ $discount }}">
+                        <input type="hidden" id="loyalty_discount" value="{{ $loyaltyDiscount ?? 0 }}">
+                        <input type="hidden" id="referralCodeHidden" name="referral_code">
+                        <input type="hidden" id="referralDiscountHidden" name="referral_discount" value="0">
+                        <input type="hidden" id="delivery_charge" name="delivery_charge" value="0">
+                        <input type="hidden" id="hyst_charge" name="hyst_charge" value="0">
+                        <input type="hidden" id="product_charge" name="product_charge" value="{{ $productChargeTotal ?? 0 }}">
+                        <input type="hidden" id="uber_quote_id" name="uber_quote_id" value="">
+                        <input type="hidden" id="cartSubtotal" value="{{ max($originalTotal - $discount - ($loyaltyDiscount ?? 0), 0) }}">
+                        <input type="hidden" id="couponIdHidden" name="coupon_id">
+                        <input type="hidden" id="couponCodeHidden" name="coupon_code">
+                        <input type="hidden" id="couponDiscountHidden" name="coupon_discount" value="0">
+                        <input type="hidden" id="giftCardIdHidden" name="gift_card_id">
+                        <input type="hidden" id="giftCardCodeHidden" name="gift_card_code">
+                        <input type="hidden" id="giftCardAmountHidden" name="gift_card_amount" value="0">
+                        <input type="hidden" name="is_scheduled" id="is_scheduled" value="0">
+                        <input type="hidden" name="scheduled_for" id="scheduled_for">
 
-                    <div class="summary-row" id="couponRow" style="display:none;">
-                        <span class="sr-label" style="color:#25D366;">
-                            🏷️ Coupon Discount
-                        </span>
-                        <span class="sr-value green" id="couponDiscountText">
-                            -£0.00
-                        </span>
-                    </div>
+                        <hr class="summary-divider">
 
-                    <div class="summary-row" id="giftCardRow" style="display:none;">
-                        <span class="sr-label" style="color:#25D366;">
-                            💳 Gift Card
-                        </span>
-                        <span class="sr-value green" id="giftCardDiscountText">
-                            -£0.00
-                        </span>
-                    </div>
-
-                    <div class="summary-row" id="deliveryChargeRow">
-                        <span class="sr-label">Delivery Charge</span>
-                        <span class="sr-value" id="deliveryChargeText">£0.00</span>
-                    </div>
-
-                    <div class="summary-row" id="handlingChargeRow" style="display:none;">
-                        <span class="sr-label">Handling Charge</span>
-                        <span class="sr-value" id="handlingChargeText">£0.00</span>
-                    </div>
-
-                    <div class="summary-row">
-                        <span class="sr-label">Operation Charge</span>
-                        <span class="sr-value" id="hystChargeText">£0.00</span>
-                    </div>
-
-                    <!-- Hidden Price State Inputs -->
-                    <input type="hidden" id="raw_cart_subtotal" value="{{ $originalTotal }}">
-                    <input type="hidden" id="offer_discount" value="{{ $discount }}">
-                    <input type="hidden" id="loyalty_discount" value="{{ $loyaltyDiscount ?? 0 }}">
-                    <input type="hidden" id="referralCodeHidden" name="referral_code">
-                    <input type="hidden" id="referralDiscountHidden" name="referral_discount" value="0">
-                    <input type="hidden" id="delivery_charge" name="delivery_charge" value="0">
-                    <input type="hidden" id="hyst_charge" name="hyst_charge" value="0">
-                    <input type="hidden" id="product_charge" name="product_charge" value="{{ $productChargeTotal ?? 0 }}">
-                    <input type="hidden" id="uber_quote_id" name="uber_quote_id" value="">
-                    <input type="hidden" id="cartSubtotal" value="{{ max($originalTotal - $discount - ($loyaltyDiscount ?? 0), 0) }}">
-                    <input type="hidden" id="couponIdHidden" name="coupon_id">
-                    <input type="hidden" id="couponCodeHidden" name="coupon_code">
-                    <input type="hidden" id="couponDiscountHidden" name="coupon_discount" value="0">
-                    <input type="hidden" id="giftCardIdHidden" name="gift_card_id">
-                    <input type="hidden" id="giftCardCodeHidden" name="gift_card_code">
-                    <input type="hidden" id="giftCardAmountHidden" name="gift_card_amount" value="0">
-                    <input type="hidden" name="is_scheduled" id="is_scheduled" value="0">
-
-                    <input type="hidden" name="scheduled_for" id="scheduled_for">
-
-                    <hr class="summary-divider">
-
-                    <!-- Total Box -->
-                    <div class="summary-total">
-                        <span class="summary-total-label">Total to Pay</span>
-                        <div class="summary-total-value" id="finalTotalText">
-                            £{{ number_format($finalTotal, 2) }}
+                        <div class="flex items-center justify-between rounded-lg bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 my-2">
+                            <span class="font-title text-[14px] font-bold text-light-on-surface">Total to Pay</span>
+                            <span id="finalTotalText" class="font-mono text-[20px] font-bold text-light-primary tabular-nums">£{{ number_format($finalTotal, 2) }}</span>
                         </div>
                     </div>
 
                     @if(isset($orderOffer) && $orderOffer)
-                    <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:10px; padding:10px 14px; margin-bottom:16px; font-size:13px; font-weight:600; color:#15803D; display:flex; align-items:center; gap:6px;">
+                    <div class="rounded-lg bg-success-container text-on-success-container px-3.5 py-2.5 text-[12.5px] font-semibold flex items-center gap-2">
                         <span id="totalSavingText">🎉 You're saving £{{ number_format($orderOfferDiscount ?? 0, 2) }} on this order!</span>
                     </div>
                     @endif
 
-                    <div id="takeawayLimitAlert" style="display:none; background:#FEE2E2; border:1px solid #EF4444; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:13px; font-weight:600; color:#991B1B;">
+                    <div id="takeawayLimitAlert" style="display:none;" class="rounded-lg bg-light-error-container border border-light-error text-light-on-error-container px-3.5 py-2.5 text-[12.5px] font-semibold">
                         ⚠️ Takeaway orders cannot exceed £250. Please adjust your order amount or choose another order type.
                     </div>
 
-                    <div id="deliveryAddressRequiredAlert" style="display:none; background:#FEF2F2; border:1px solid #F87171; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:13px; font-weight:700; color:#DC2626; align-items:center; gap:8px;">
+                    <div id="deliveryAddressRequiredAlert" style="display:none;" class="rounded-lg bg-light-error-container border border-light-error text-light-on-error-container px-3.5 py-2.5 text-[12.5px] font-semibold items-center gap-2">
                         <span id="deliveryAddressRequiredText">⚠️ Please add a delivery address to place your order.</span>
                     </div>
 
-                    <button type="submit" id="placeOrderBtn" class="co-place-btn" form="checkoutForm">
-                        <span>Place Order</span>
+                    <!-- Desktop Pill CTA -->
+                    <button type="submit" id="placeOrderBtn" class="co-place-btn hidden lg:flex" form="checkoutForm">
+                        <span class="font-label text-[14px] font-semibold">Pay with Worldpay</span>
+                        <span id="placeOrderBtnTotal" class="font-mono text-[13px] font-semibold tabular-nums">£{{ number_format($finalTotal, 2) }}</span>
                     </button>
 
-                    <div class="secure-note">
-                        <span>SSL 256-Bit Encrypted & Secure Checkout</span>
+                    <div class="hidden lg:flex items-center justify-center gap-1.5 text-[11px] text-light-on-surface-variant font-medium">
+                        <span class="material-symbols-outlined text-[14px] text-success" aria-hidden="true">lock</span>
+                        <span>Worldpay 256-Bit PCI-DSS Encrypted Checkout</span>
                     </div>
                 </div>
-            </div>
+            </aside>
             <!-- ══════════ END RIGHT ══════════ -->
 
         </div>
@@ -1366,19 +1481,14 @@
 </div>
 
 <!-- ══════════ MOBILE STICKY BOTTOM BAR ══════════ -->
-<div class="mobile-footer" id="mobileFooter">
-    <div id="mobileDeliveryAddressRequiredAlert" style="display:none; background:#FEF2F2; border-top:1px solid #F87171; padding:6px 14px; font-size:12px; font-weight:700; color:#DC2626; text-align:center;">
+<div class="mobile-footer lg:hidden" id="mobileFooter">
+    <div id="mobileDeliveryAddressRequiredAlert" style="display:none; background:#FFDAD6; border-bottom:1px solid #BA1A1A; padding:6px 12px; margin-bottom:8px; border-radius:8px; font-size:12px; font-weight:700; color:#93000A; text-align:center;">
         ⚠️ Please add a delivery address to place your order.
     </div>
     <div class="mobile-footer-inner">
-        <div>
-            <div class="mobile-footer-label">Total Amount</div>
-            <div class="mobile-footer-amount" id="mobileFinalTotalText">
-                £{{ number_format($finalTotal, 2) }}
-            </div>
-        </div>
         <button type="submit" id="mobilePlaceOrderBtn" class="mobile-footer-btn" form="checkoutForm">
-            <span>Place Order</span>
+            <span class="font-label text-[14px] font-semibold">Pay with Worldpay</span>
+            <span class="mobile-footer-amount" id="mobileFinalTotalText">£{{ number_format($finalTotal, 2) }}</span>
         </button>
     </div>
 </div>
@@ -1389,20 +1499,11 @@
         <button type="button" class="fq-modal-close" onclick="closeFoodQualityModal()" title="Close">✕</button>
 
         <div class="fq-badge">
-            <span>🍲 Food & Quality Notice</span>
+            <span>🍲 Food &amp; Quality Notice</span>
         </div>
 
         <div class="fq-title">Important Order Disclaimer</div>
         <div class="fq-subtitle">Please acknowledge the following terms before placing your order.</div>
-
-        {{-- <div class="fq-disclaimer-box">
-            <p>
-                <strong>HYST is an online ordering platform</strong> connecting customers with partner restaurants and independent delivery providers.
-            </p>
-            <p>
-                Please note that <strong>HYST is not responsible for food quality, preparation time, taste, portion sizes, temperature, or food packaging</strong>. All food preparation, hygiene, and packaging are strictly the responsibility of the preparing restaurant.
-            </p>
-        </div> --}}
 
         <div class="fq-checkbox-card" onclick="document.getElementById('foodQualityCheckbox').click();">
             <input type="checkbox" id="foodQualityCheckbox" onclick="event.stopPropagation();">
@@ -1416,7 +1517,7 @@
                 Back to Order
             </button>
             <button type="button" class="fq-btn-continue" id="disclaimerContinueBtn" disabled>
-                <span>Continue & Place Order →</span>
+                <span>Continue &amp; Place Order →</span>
             </button>
         </div>
     </div>
@@ -1436,7 +1537,7 @@
             function setPlaceOrderState(enabled) {
                 placeBtns.forEach(btn => {
                     btn.disabled = !enabled;
-                    btn.style.opacity = enabled ? '1' : '0.4';
+                    btn.style.opacity = enabled ? '1' : '0.45';
                     btn.style.pointerEvents = enabled ? 'auto' : 'none';
                     btn.style.cursor = enabled ? 'pointer' : 'not-allowed';
                 });
@@ -1469,8 +1570,8 @@
 
             if (!hasAddress) {
                 const hasSavedRows = document.querySelectorAll('.address-option-row').length > 0;
-                const msg = hasSavedRows 
-                    ? '⚠️ Please select a delivery address to place your order.' 
+                const msg = hasSavedRows
+                    ? '⚠️ Please select a delivery address to place your order.'
                     : '⚠️ Please add a delivery address to place your order.';
 
                 if (addrAlert) {
@@ -1503,13 +1604,10 @@
         const counter = document.getElementById('description-count');
 
         if (description) {
-
             const updateCounter = () => {
                 counter.textContent = `${description.value.length} / 500`;
             };
-
             updateCounter();
-
             description.addEventListener('input', updateCounter);
         }
 
@@ -1517,15 +1615,15 @@
         document.querySelectorAll('input[name="use_saved_card"]').forEach(function(radio) {
             radio.addEventListener('change', function () {
                 document.querySelectorAll('.pay-option-card').forEach(function(card) {
-                    card.style.borderColor = '#E5E7EB';
-                    card.style.background = '#fff';
                     card.classList.remove('checked');
+                    var icon = card.querySelector('.pay-check-icon');
+                    if (icon) icon.textContent = 'radio_button_unchecked';
                 });
                 var parentLabel = this.closest('.pay-option-card');
                 if (parentLabel) {
-                    parentLabel.style.borderColor = 'var(--primary)';
-                    parentLabel.style.background = 'linear-gradient(135deg, #FFF7F3 0%, #FFEFE6 100%)';
                     parentLabel.classList.add('checked');
+                    var icon = parentLabel.querySelector('.pay-check-icon');
+                    if (icon) icon.textContent = 'check_circle';
                 }
             });
         });
@@ -1603,12 +1701,10 @@
 
                     updateScheduleUI('table_book');
 
-                    // Clear selected address UI
                     document.querySelectorAll('.address-option-row').forEach(row => {
                         row.classList.remove('selected');
                     });
 
-                    // Clear hidden address fields
                     if (document.getElementById('address_id')) document.getElementById('address_id').value = "";
                     if (document.getElementById('address')) document.getElementById('address').value = "";
                     if (document.getElementById('pincode')) document.getElementById('pincode').value = "";
@@ -1618,7 +1714,6 @@
                     if (document.getElementById('latitude')) document.getElementById('latitude').value = "";
                     if (document.getElementById('longitude')) document.getElementById('longitude').value = "";
 
-                    // Clear delivery charge
                     if (document.getElementById("delivery_charge")) document.getElementById("delivery_charge").value = 0;
                     if (document.getElementById("deliveryChargeText")) document.getElementById("deliveryChargeText").innerHTML = "£0.00";
                     if (document.getElementById("uber_quote_id")) document.getElementById("uber_quote_id").value = "";
@@ -1635,7 +1730,7 @@
                 if (this.value === 'delivery') {
                     if (df) df.classList.remove('co-hidden');
                     if (deliveryRow) deliveryRow.style.display = "flex";
-                    
+
                     if (addr) addr.required = true;
                     if (pin)  pin.required  = true;
 
@@ -1654,37 +1749,33 @@
 
                     updateScheduleUI('takeaway');
 
-                    // Clear selected address UI
                     document.querySelectorAll('.address-option-row').forEach(row => {
                         row.classList.remove('selected');
                     });
 
-                    // Clear hidden address fields
-                    document.getElementById('address_id').value = "";
-                    document.getElementById('address').value = "";
-                    document.getElementById('pincode').value = "";
-                    document.getElementById('city').value = "";
-                    document.getElementById('state').value = "";
-                    document.getElementById('country').value = "";
-                    document.getElementById('latitude').value = "";
-                    document.getElementById('longitude').value = "";
-                    document.getElementById('building_type').value = "";
-                    document.getElementById('landmark').value = "";
-                    document.getElementById('label').value = "";
+                    if (document.getElementById('address_id')) document.getElementById('address_id').value = "";
+                    if (document.getElementById('address')) document.getElementById('address').value = "";
+                    if (document.getElementById('pincode')) document.getElementById('pincode').value = "";
+                    if (document.getElementById('city')) document.getElementById('city').value = "";
+                    if (document.getElementById('state')) document.getElementById('state').value = "";
+                    if (document.getElementById('country')) document.getElementById('country').value = "";
+                    if (document.getElementById('latitude')) document.getElementById('latitude').value = "";
+                    if (document.getElementById('longitude')) document.getElementById('longitude').value = "";
+                    if (document.getElementById('building_type')) document.getElementById('building_type').value = "";
+                    if (document.getElementById('landmark')) document.getElementById('landmark').value = "";
+                    if (document.getElementById('label')) document.getElementById('label').value = "";
 
-                    // Clear delivery charge
-                    document.getElementById("delivery_charge").value = 0;
-                    document.getElementById("deliveryChargeText").innerHTML = "£0.00";
-                    document.getElementById("uber_quote_id").value = "";
+                    if (document.getElementById("delivery_charge")) document.getElementById("delivery_charge").value = 0;
+                    if (document.getElementById("deliveryChargeText")) document.getElementById("deliveryChargeText").innerHTML = "£0.00";
+                    if (document.getElementById("uber_quote_id")) document.getElementById("uber_quote_id").value = "";
 
-                    // Hide quote message
                     const quoteBox = document.getElementById("uberQuoteStatus");
                     if (quoteBox) {
                         quoteBox.style.display = "none";
                         quoteBox.innerHTML = "";
                     }
 
-                } else {
+                } else if (this.value !== 'table_book') {
 
                     if (df) df.classList.add('co-hidden');
                     if (deliveryRow) deliveryRow.style.display = "none";
@@ -1693,30 +1784,26 @@
 
                     updateScheduleUI('dine_in');
 
-                    // Clear selected address UI
                     document.querySelectorAll('.address-option-row').forEach(row => {
                         row.classList.remove('selected');
                     });
 
-                    // Clear hidden address fields
-                    document.getElementById('address_id').value = "";
-                    document.getElementById('address').value = "";
-                    document.getElementById('pincode').value = "";
-                    document.getElementById('city').value = "";
-                    document.getElementById('state').value = "";
-                    document.getElementById('country').value = "";
-                    document.getElementById('latitude').value = "";
-                    document.getElementById('longitude').value = "";
-                    document.getElementById('building_type').value = "";
-                    document.getElementById('landmark').value = "";
-                    document.getElementById('label').value = "";
+                    if (document.getElementById('address_id')) document.getElementById('address_id').value = "";
+                    if (document.getElementById('address')) document.getElementById('address').value = "";
+                    if (document.getElementById('pincode')) document.getElementById('pincode').value = "";
+                    if (document.getElementById('city')) document.getElementById('city').value = "";
+                    if (document.getElementById('state')) document.getElementById('state').value = "";
+                    if (document.getElementById('country')) document.getElementById('country').value = "";
+                    if (document.getElementById('latitude')) document.getElementById('latitude').value = "";
+                    if (document.getElementById('longitude')) document.getElementById('longitude').value = "";
+                    if (document.getElementById('building_type')) document.getElementById('building_type').value = "";
+                    if (document.getElementById('landmark')) document.getElementById('landmark').value = "";
+                    if (document.getElementById('label')) document.getElementById('label').value = "";
 
-                    // Clear delivery charge
-                    document.getElementById("delivery_charge").value = 0;
-                    document.getElementById("deliveryChargeText").innerHTML = "£0.00";
-                    document.getElementById("uber_quote_id").value = "";
+                    if (document.getElementById("delivery_charge")) document.getElementById("delivery_charge").value = 0;
+                    if (document.getElementById("deliveryChargeText")) document.getElementById("deliveryChargeText").innerHTML = "£0.00";
+                    if (document.getElementById("uber_quote_id")) document.getElementById("uber_quote_id").value = "";
 
-                    // Hide quote message
                     const quoteBox = document.getElementById("uberQuoteStatus");
                     if (quoteBox) {
                         quoteBox.style.display = "none";
@@ -1726,7 +1813,6 @@
 
                 updateGrandTotal();
 
-                // Re-verify Gift Card if code is entered or applied
                 const gcCodeVal = document.getElementById("gift_card_code")?.value?.trim() || document.getElementById("giftCardCodeHidden")?.value?.trim();
                 if (gcCodeVal) {
                     const applyBtn = document.getElementById("applyGiftCard");
@@ -1736,27 +1822,24 @@
             });
         });
 
-       function updateDeliveryTimeUI() {
+        function updateDeliveryTimeUI() {
+            document.querySelectorAll('input[name="delivery_time_type"]').forEach(r => {
+                const label = r.closest('.dt-label');
+                if (label) label.classList.toggle('checked', r.checked);
+            });
 
-             document.querySelectorAll('input[name="delivery_time_type"]').forEach(r => {
-                 const label = r.closest('.dt-label');
-                 if (label) label.classList.toggle('checked', r.checked);
-             });
+            const scheduleRadio = document.querySelector('input[name="delivery_time_type"][value="schedule"]');
+            const isSchedule = scheduleRadio ? scheduleRadio.checked : false;
 
-             const scheduleRadio = document.querySelector(
-                 'input[name="delivery_time_type"][value="schedule"]'
-             );
-             const isSchedule = scheduleRadio ? scheduleRadio.checked : false;
+            const scheduleFields = document.getElementById('scheduleFields');
+            if (scheduleFields) {
+                scheduleFields.classList.toggle('co-hidden', !isSchedule);
+            }
 
-             const scheduleFields = document.getElementById('scheduleFields');
-             if (scheduleFields) {
-                 scheduleFields.classList.toggle('co-hidden', !isSchedule);
-             }
-
-             const dateElem = document.getElementById('scheduled_date');
-             const timeElem = document.getElementById('scheduled_time');
-             if (dateElem) dateElem.required = isSchedule;
-             if (timeElem) timeElem.required = isSchedule;
+            const dateElem = document.getElementById('scheduled_date');
+            const timeElem = document.getElementById('scheduled_time');
+            if (dateElem) dateElem.required = isSchedule;
+            if (timeElem) timeElem.required = isSchedule;
         }
 
         document.querySelectorAll('input[name="delivery_time_type"]').forEach(radio => {
@@ -1779,7 +1862,7 @@
                     icon: 'warning',
                     title: 'Order Type Required',
                     text: 'Please select how you would like your order.',
-                    confirmButtonColor: '#D9582B'
+                    confirmButtonColor: '#950A1A'
                 });
                 return;
             }
@@ -1804,32 +1887,25 @@
                         icon: 'warning',
                         title: swalTitle,
                         text: swalText,
-                        confirmButtonColor: '#D9582B'
+                        confirmButtonColor: '#950A1A'
                     });
                     return;
                 }
             }
 
-            const typeElem = document.querySelector(
-                'input[name="delivery_time_type"]:checked'
-            );
+            const typeElem = document.querySelector('input[name="delivery_time_type"]:checked');
             const type = typeElem ? typeElem.value : 'now';
 
             if (type === 'schedule') {
-
                 document.getElementById('is_scheduled').value = 1;
-
                 document.getElementById('scheduled_for').value =
                     document.getElementById('scheduled_date').value +
                     ' ' +
                     document.getElementById('scheduled_time').value +
                     ':00';
-
             } else {
-
                 document.getElementById('is_scheduled').value = 0;
                 document.getElementById('scheduled_for').value = '';
-
             }
 
             if (!window.disclaimerAccepted) {
@@ -1896,7 +1972,6 @@
 </script>
 
 <script>
-
     function updateTotalSaving() {
         const offer = parseFloat(document.getElementById('offer_discount')?.value || 0);
         const loyalty = parseFloat(document.getElementById('loyalty_discount')?.value || 0);
@@ -1916,7 +1991,7 @@
     document.getElementById('applyReferralCode').onclick = function () {
         const refCode = document.getElementById('referral_code_input').value;
         if (!refCode || refCode.trim() === '') {
-            document.getElementById('referralMessage').innerHTML = "<span style='color:#DC2626;'>Please enter a referral code.</span>";
+            document.getElementById('referralMessage').innerHTML = "<span style='color:#BA1A1A;'>Please enter a referral code.</span>";
             return;
         }
 
@@ -1935,7 +2010,7 @@
         .then(res => {
             if (!res.success) {
                 referralDiscount = 0;
-                document.getElementById('referralMessage').innerHTML = "<span style='color:#DC2626;'>" + res.message + "</span>";
+                document.getElementById('referralMessage').innerHTML = "<span style='color:#BA1A1A;'>" + res.message + "</span>";
                 document.getElementById("referralRow").style.display = "none";
                 document.getElementById("referralDiscountHidden").value = 0;
                 document.getElementById("referralCodeHidden").value = "";
@@ -1944,7 +2019,7 @@
             }
 
             referralDiscount = parseFloat(res.discount);
-            document.getElementById('referralMessage').innerHTML = "<span style='color:#1F7A4D;'>✓ Referral Code Applied! (£" + referralDiscount.toFixed(2) + " OFF)</span>";
+            document.getElementById('referralMessage').innerHTML = "<span style='color:#1F7A4C;'>✓ Referral Code Applied! (£" + referralDiscount.toFixed(2) + " OFF)</span>";
             document.getElementById("referralRow").style.display = "flex";
             document.getElementById("referralDiscountText").innerHTML = "-£" + referralDiscount.toFixed(2);
             document.getElementById("referralCodeHidden").value = res.referral_code;
@@ -1973,7 +2048,7 @@
         .then(res => {
             if (!res.success) {
                 couponDiscount = 0;
-                document.getElementById('couponMessage').innerHTML = "<span style='color:#DC2626;'>" + res.message + "</span>";
+                document.getElementById('couponMessage').innerHTML = "<span style='color:#BA1A1A;'>" + res.message + "</span>";
                 document.getElementById("couponRow").style.display = "none";
                 document.getElementById("couponDiscountHidden").value = 0;
                 updateGrandTotal();
@@ -1981,7 +2056,7 @@
             }
 
             couponDiscount = parseFloat(res.discount);
-            document.getElementById('couponMessage').innerHTML = "<span style='color:#1F7A4D;'>✓ Coupon Applied Successfully</span>";
+            document.getElementById('couponMessage').innerHTML = "<span style='color:#1F7A4C;'>✓ Coupon Applied Successfully</span>";
             document.getElementById("couponRow").style.display = "flex";
             document.getElementById("couponDiscountText").innerHTML = "-£" + couponDiscount.toFixed(2);
             document.getElementById("couponCodeHidden").value = res.coupon;
@@ -2000,15 +2075,15 @@
         const giftCardCode = document.getElementById("gift_card_code")?.value || '';
 
         if (!giftCardCode || giftCardCode.trim() === '') {
-            document.getElementById("giftCardMessage").innerHTML = "<span style='color:#DC2626;'>Please enter a Gift Card code.</span>";
+            document.getElementById("giftCardMessage").innerHTML = "<span style='color:#BA1A1A;'>Please enter a Gift Card code.</span>";
             return;
         }
 
         fetch("{{ route('gift-card.apply') }}", {
             method: "POST",
             headers: {
-                "Content-Type":"application/json",
-                "X-CSRF-TOKEN":"{{ csrf_token() }}"
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": "{{ csrf_token() }}"
             },
             body: JSON.stringify({
                 code: giftCardCode,
@@ -2017,23 +2092,23 @@
                 coupon_discount: couponDiscount
             })
         })
-        .then(r=>r.json())
-        .then(res=>{
-            if(!res.success){
+        .then(r => r.json())
+        .then(res => {
+            if (!res.success) {
                 giftCardDiscount = 0;
-                document.getElementById("giftCardRow").style.display="none";
+                document.getElementById("giftCardRow").style.display = "none";
                 document.getElementById("giftCardAmountHidden").value = 0;
                 document.getElementById("giftCardIdHidden").value = "";
                 document.getElementById("giftCardCodeHidden").value = "";
-                document.getElementById("giftCardMessage").innerHTML = "<span style='color:#DC2626;'>"+res.message+"</span>";
+                document.getElementById("giftCardMessage").innerHTML = "<span style='color:#BA1A1A;'>" + res.message + "</span>";
                 updateGrandTotal();
                 return;
             }
 
             giftCardDiscount = parseFloat(res.discount);
-            document.getElementById("giftCardMessage").innerHTML = "<span style='color:#1F7A4D;'>✓ Gift Card Applied Successfully</span>";
-            document.getElementById("giftCardRow").style.display="flex";
-            document.getElementById("giftCardDiscountText").innerHTML = "-£"+giftCardDiscount.toFixed(2);
+            document.getElementById("giftCardMessage").innerHTML = "<span style='color:#1F7A4C;'>✓ Gift Card Applied Successfully</span>";
+            document.getElementById("giftCardRow").style.display = "flex";
+            document.getElementById("giftCardDiscountText").innerHTML = "-£" + giftCardDiscount.toFixed(2);
             document.getElementById("giftCardIdHidden").value = res.gift_card_id;
             document.getElementById("giftCardCodeHidden").value = res.gift_card;
             document.getElementById("giftCardAmountHidden").value = giftCardDiscount;
@@ -2054,28 +2129,62 @@
         const descEl = document.getElementById("loyaltyRuleDesc");
 
         if (rawSubtotal >= minAmount) {
-            box.style.background = "#ECFDF5";
-            box.style.border = "1px solid #10B981";
+            box.style.background = "#D3F4E0";
+            box.style.border = "1px solid #1F7A4C";
             if (titleEl) {
-                titleEl.style.color = "#065F46";
-                titleEl.innerHTML = "<span>🎉 Congratulations! You have qualified for Loyalty Rewards.</span>";
+                titleEl.style.color = "#0B3D22";
+                titleEl.innerHTML = "<span>🎉 Congratulations! You qualified for Loyalty Rewards.</span>";
             }
             if (descEl) {
-                descEl.style.color = "#047857";
+                descEl.style.color = "#0B3D22";
                 descEl.innerHTML = "Complete this order to earn a <strong>" + rewardText + "</strong> for your next order!";
             }
         } else {
-            box.style.background = "#EFF6FF";
-            box.style.border = "1px solid #3B82F6";
+            box.style.background = "#F7F3EE";
+            box.style.border = "1px solid #E2BEBC";
             if (titleEl) {
-                titleEl.style.color = "#1E40AF";
+                titleEl.style.color = "#1C1C19";
                 titleEl.innerHTML = "<span>⭐ Loyalty Rewards Opportunity</span>";
             }
             if (descEl) {
-                descEl.style.color = "#1D4ED8";
+                descEl.style.color = "#5A403F";
                 descEl.innerHTML = "Spend <strong>£" + minAmount.toFixed(2) + "</strong> or more on this order to earn a <strong>" + rewardText + "</strong> for your next order!";
             }
         }
+    }
+
+    function updateFeeComparison(rawSubtotal, finalSubtotal, displayDelivery, totalHystCharge, hystTotal, currentType) {
+        const hystMenuEl = document.getElementById("compareHystMenu");
+        const hystDelEl  = document.getElementById("compareHystDelivery");
+        const hystFeeEl  = document.getElementById("compareHystFee");
+        const hystTotEl  = document.getElementById("compareHystTotal");
+
+        if (hystMenuEl) hystMenuEl.textContent = "£" + finalSubtotal.toFixed(2);
+        if (hystDelEl)  hystDelEl.textContent  = "£" + displayDelivery.toFixed(2);
+        if (hystFeeEl)  hystFeeEl.textContent  = "£" + totalHystCharge.toFixed(2);
+        if (hystTotEl)  hystTotEl.textContent  = "£" + hystTotal.toFixed(2);
+
+        const appMenu = parseFloat((rawSubtotal * 1.21).toFixed(2));
+        const appDelivery = (currentType === 'delivery')
+            ? Math.max(displayDelivery > 0 ? displayDelivery + 0.50 : 2.49, 2.49)
+            : 0;
+        const appService = rawSubtotal > 0 ? Math.max(1.95, parseFloat((rawSubtotal * 0.10).toFixed(2))) : 0;
+        const appTotal = appMenu + appDelivery + appService;
+        const savings = Math.max(0, appTotal - hystTotal);
+
+        const appMenuEl = document.getElementById("compareAppMenu");
+        const appDelEl  = document.getElementById("compareAppDelivery");
+        const appSvcEl  = document.getElementById("compareAppService");
+        const appTotEl  = document.getElementById("compareAppTotal");
+        const saveBadge = document.getElementById("feeCompareSaveBadge");
+        const noteEl    = document.getElementById("compareSubtotalNote");
+
+        if (appMenuEl) appMenuEl.textContent = "£" + appMenu.toFixed(2);
+        if (appDelEl)  appDelEl.textContent  = "£" + appDelivery.toFixed(2);
+        if (appSvcEl)  appSvcEl.textContent  = "£" + appService.toFixed(2);
+        if (appTotEl)  appTotEl.textContent  = "£" + appTotal.toFixed(2);
+        if (saveBadge) saveBadge.textContent = "Save £" + savings.toFixed(2);
+        if (noteEl)    noteEl.textContent    = `100% of your £${rawSubtotal.toFixed(2)} food subtotal goes straight to {{ addslashes($restaurant->name) }}.`;
     }
 
     function updateGrandTotal() {
@@ -2191,7 +2300,6 @@
             if (limitAlert) limitAlert.style.display = "none";
         }
 
-        // Validate place order button state with single source of truth
         if (typeof window.validateCheckoutPlaceOrderButton === 'function') {
             window.validateCheckoutPlaceOrderButton();
         }
@@ -2209,6 +2317,9 @@
         }
 
         document.getElementById("finalTotalText").innerHTML = "£" + total.toFixed(2);
+        if (document.getElementById("placeOrderBtnTotal")) {
+            document.getElementById("placeOrderBtnTotal").innerHTML = "£" + total.toFixed(2);
+        }
         if (document.getElementById("mobileFinalTotalText")) {
             document.getElementById("mobileFinalTotalText").innerHTML = "£" + total.toFixed(2);
         }
@@ -2216,6 +2327,8 @@
         if (document.querySelector("input[name='amount']")) {
             document.querySelector("input[name='amount']").value = total.toFixed(2);
         }
+
+        updateFeeComparison(rawSubtotal, finalSubtotal, displayDelivery, totalHystCharge, total, currentType);
     }
 
     document.addEventListener("DOMContentLoaded", function() {
@@ -2247,7 +2360,6 @@
         btn.style.pointerEvents = 'none';
         btn.style.opacity = '0.5';
 
-        // Optimistic DOM update
         let qtyEl = document.getElementById('qty-' + key);
         if (qtyEl && (action === 'increase' || action === 'decrease')) {
             let cur = parseInt(qtyEl.textContent) || 1;
