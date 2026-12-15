@@ -863,11 +863,97 @@ globalThis.tailwind.config = {
                     </div>
                 </section>
 
+                
+
+                <!-- ── STEP 2: ORDER ITEMS ── -->
+                <section aria-label="Order items" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="step-num">1</span>
+                            <h2 class="font-headline text-[18px] lg:text-[20px] font-bold text-light-on-surface m-0 truncate">
+                                {{ $restaurant->name }} order ({{ $totalItemQty ?: count($cart) }})
+                            </h2>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="hidden sm:inline font-label text-[12px] font-semibold text-success">True Menu Prices</span>
+                            <a href="{{ url('/restaurant/' . $restaurant->slug) }}" class="font-label text-[12px] font-semibold text-light-primary no-underline hover:underline">
+                                + Add more
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col">
+                    @forelse($cart as $cartKey => $item)
+                    @php
+                        $offer = $item['offer'];
+                        $itemPrice = ($item['base_price'] ?? 0) + ($item['hyst_charge_per_unit'] ?? 0) + ($item['addon_total'] ?? 0);
+                        $subtotal = $item['subtotal'] ?? ($itemPrice * $item['quantity']);
+                    @endphp
+
+                    <div class="co-item" id="co-item-{{ $cartKey }}" data-key="{{ $cartKey }}">
+                        <img src="{{ $item['image'] ? config('services.google_drive.image_url') . $item['image'] : asset('default.png') }}"
+                             class="co-item-img"
+                             alt="{{ $item['name'] }}"
+                             loading="lazy">
+
+                        <div class="co-item-body">
+                            <div class="flex justify-between items-start gap-2">
+                                <div class="min-w-0">
+                                    <div class="co-item-name" title="{{ $item['name'] }}">{{ $item['name'] }}</div>
+                                    @if(!empty($item['variant_name']))
+                                        <div class="font-body text-[12px] text-light-on-surface-variant mt-0.5">
+                                            {{ $item['variant_name'] }}
+                                        </div>
+                                    @endif
+                                </div>
+                                <a href="javascript:void(0)" class="co-remove-btn" data-action="remove" data-key="{{ $cartKey }}">Remove ✕</a>
+                            </div>
+
+                            @if(!empty($item['addons']))
+                                @php
+                                    $groupedAddons = collect($item['addons'])->groupBy('category_name');
+                                @endphp
+                                <div class="mt-1.5 flex flex-wrap gap-1">
+                                    @foreach($groupedAddons as $category => $addons)
+                                        @foreach($addons as $addon)
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-light-surface-container-low border border-light-outline-variant/60 px-2 py-0.5 text-[11px] text-light-on-surface-variant">
+                                                <span>{{ $addon['addon_name'] }}</span>
+                                                <span class="font-mono text-light-primary font-semibold">+£{{ number_format($addon['price'], 2) }}</span>
+                                            </span>
+                                        @endforeach
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            <div class="flex justify-between items-center mt-2.5">
+                                <div class="qty-controls">
+                                    <a href="javascript:void(0)" class="qty-btn minus" data-action="decrease" data-key="{{ $cartKey }}" aria-label="Decrease quantity">−</a>
+                                    <span class="qty-num" id="qty-{{ $cartKey }}" aria-label="Quantity">{{ $item['quantity'] }}</span>
+                                    <a href="javascript:void(0)" class="qty-btn plus" data-action="increase" data-key="{{ $cartKey }}" aria-label="Increase quantity">+</a>
+                                </div>
+
+                                <div class="text-right">
+                                    <span class="font-mono text-[14px] font-semibold text-light-on-surface tabular-nums" id="item-subtotal-{{ $cartKey }}">£{{ number_format($subtotal, 2) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @empty
+                    <div class="text-center py-8 px-4">
+                        <span class="material-symbols-outlined text-[40px] text-light-outline mb-2" aria-hidden="true">shopping_bag</span>
+                        <h3 class="font-title text-[17px] font-bold text-light-on-surface">Your Cart is Empty</h3>
+                        <p class="font-body text-[13px] text-light-on-surface-variant mt-1">Add items to your cart to proceed with checkout.</p>
+                    </div>
+                    @endforelse
+                    </div>
+                </section>
+
                 <!-- ── STEP 1 / ORDER TYPE & DELIVERY DETAILS ── -->
                 <section aria-label="Delivery details" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
-                            <span class="step-num">1</span>
+                            <span class="step-num">2</span>
                             <h2 class="font-headline text-[18px] lg:text-[20px] font-bold text-light-on-surface m-0">Delivery &amp; Order type</h2>
                         </div>
                         <span class="font-label text-[12px] font-semibold text-light-primary hidden sm:inline">Choose option</span>
@@ -978,90 +1064,6 @@ globalThis.tailwind.config = {
                     @auth
                         @include('front.address.index')
                     @endauth
-                    </div>
-                </section>
-
-                <!-- ── STEP 2: ORDER ITEMS ── -->
-                <section aria-label="Order items" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="step-num">2</span>
-                            <h2 class="font-headline text-[18px] lg:text-[20px] font-bold text-light-on-surface m-0 truncate">
-                                {{ $restaurant->name }} order ({{ $totalItemQty ?: count($cart) }})
-                            </h2>
-                        </div>
-                        <div class="flex items-center gap-3 shrink-0">
-                            <span class="hidden sm:inline font-label text-[12px] font-semibold text-success">True Menu Prices</span>
-                            <a href="{{ url('/restaurant/' . $restaurant->slug) }}" class="font-label text-[12px] font-semibold text-light-primary no-underline hover:underline">
-                                + Add more
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col">
-                    @forelse($cart as $cartKey => $item)
-                    @php
-                        $offer = $item['offer'];
-                        $itemPrice = ($item['base_price'] ?? 0) + ($item['hyst_charge_per_unit'] ?? 0) + ($item['addon_total'] ?? 0);
-                        $subtotal = $item['subtotal'] ?? ($itemPrice * $item['quantity']);
-                    @endphp
-
-                    <div class="co-item" id="co-item-{{ $cartKey }}" data-key="{{ $cartKey }}">
-                        <img src="{{ $item['image'] ? config('services.google_drive.image_url') . $item['image'] : asset('default.png') }}"
-                             class="co-item-img"
-                             alt="{{ $item['name'] }}"
-                             loading="lazy">
-
-                        <div class="co-item-body">
-                            <div class="flex justify-between items-start gap-2">
-                                <div class="min-w-0">
-                                    <div class="co-item-name" title="{{ $item['name'] }}">{{ $item['name'] }}</div>
-                                    @if(!empty($item['variant_name']))
-                                        <div class="font-body text-[12px] text-light-on-surface-variant mt-0.5">
-                                            {{ $item['variant_name'] }}
-                                        </div>
-                                    @endif
-                                </div>
-                                <a href="javascript:void(0)" class="co-remove-btn" data-action="remove" data-key="{{ $cartKey }}">Remove ✕</a>
-                            </div>
-
-                            @if(!empty($item['addons']))
-                                @php
-                                    $groupedAddons = collect($item['addons'])->groupBy('category_name');
-                                @endphp
-                                <div class="mt-1.5 flex flex-wrap gap-1">
-                                    @foreach($groupedAddons as $category => $addons)
-                                        @foreach($addons as $addon)
-                                            <span class="inline-flex items-center gap-1 rounded-full bg-light-surface-container-low border border-light-outline-variant/60 px-2 py-0.5 text-[11px] text-light-on-surface-variant">
-                                                <span>{{ $addon['addon_name'] }}</span>
-                                                <span class="font-mono text-light-primary font-semibold">+£{{ number_format($addon['price'], 2) }}</span>
-                                            </span>
-                                        @endforeach
-                                    @endforeach
-                                </div>
-                            @endif
-
-                            <div class="flex justify-between items-center mt-2.5">
-                                <div class="qty-controls">
-                                    <a href="javascript:void(0)" class="qty-btn minus" data-action="decrease" data-key="{{ $cartKey }}" aria-label="Decrease quantity">−</a>
-                                    <span class="qty-num" id="qty-{{ $cartKey }}" aria-label="Quantity">{{ $item['quantity'] }}</span>
-                                    <a href="javascript:void(0)" class="qty-btn plus" data-action="increase" data-key="{{ $cartKey }}" aria-label="Increase quantity">+</a>
-                                </div>
-
-                                <div class="text-right">
-                                    <span class="font-mono text-[14px] font-semibold text-light-on-surface tabular-nums" id="item-subtotal-{{ $cartKey }}">£{{ number_format($subtotal, 2) }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    @empty
-                    <div class="text-center py-8 px-4">
-                        <span class="material-symbols-outlined text-[40px] text-light-outline mb-2" aria-hidden="true">shopping_bag</span>
-                        <h3 class="font-title text-[17px] font-bold text-light-on-surface">Your Cart is Empty</h3>
-                        <p class="font-body text-[13px] text-light-on-surface-variant mt-1">Add items to your cart to proceed with checkout.</p>
-                    </div>
-                    @endforelse
                     </div>
                 </section>
 
