@@ -800,7 +800,7 @@ globalThis.tailwind.config = {
                 @endif
 
                 <!-- RESTAURANT INFO & DELIVERY ZONE STRIP -->
-                <section aria-label="Restaurant information" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
+                <!-- <section aria-label="Restaurant information" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
                     <div class="flex items-start justify-between gap-3 flex-wrap">
                         <div class="flex items-start gap-3 min-w-0">
                             <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary text-light-on-primary shrink-0">
@@ -861,12 +861,12 @@ globalThis.tailwind.config = {
                             </div>
                         </div>
                     </div>
-                </section>
+                </section> -->
 
                 
 
                 <!-- ── STEP 2: ORDER ITEMS ── -->
-                <section aria-label="Order items" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
+                <!-- <section aria-label="Order items" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <span class="step-num">1</span>
@@ -947,7 +947,7 @@ globalThis.tailwind.config = {
                     </div>
                     @endforelse
                     </div>
-                </section>
+                </section> -->
 
                 <!-- ── STEP 1 / ORDER TYPE & DELIVERY DETAILS ── -->
                 <section aria-label="Delivery details" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 lg:p-5 flex flex-col gap-3">
@@ -1211,8 +1211,7 @@ globalThis.tailwind.config = {
                             </span>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <!-- HYST Direct -->
+                        <!-- <div class="grid grid-cols-2 gap-2.5">
                             <div class="rounded-lg bg-success-container p-3 flex flex-col gap-1.5">
                                 <span class="font-label text-[12px] font-semibold text-on-success-container">HYST Direct</span>
                                 <div class="flex items-center justify-between">
@@ -1233,7 +1232,6 @@ globalThis.tailwind.config = {
                                 </div>
                             </div>
 
-                            <!-- Major Apps Comparison -->
                             <div class="rounded-lg bg-light-surface-container p-3 flex flex-col gap-1.5">
                                 <span class="font-label text-[12px] font-semibold text-light-on-surface-variant">Major Apps</span>
                                 <div class="flex items-center justify-between">
@@ -1253,11 +1251,11 @@ globalThis.tailwind.config = {
                                     <span id="compareAppTotal" class="font-title text-[16px] font-bold text-light-on-surface-variant line-through tabular-nums">£{{ number_format(($originalTotal * 1.21) + 2.49 + 1.95, 2) }}</span>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
 
-                        <p id="compareSubtotalNote" class="font-body text-[12px] text-light-on-surface-variant m-0 text-center">
+                        <!-- <p id="compareSubtotalNote" class="font-body text-[12px] text-light-on-surface-variant m-0 text-center">
                             100% of your £{{ number_format($originalTotal, 2) }} food subtotal goes straight to {{ $restaurant->name }}.
-                        </p>
+                        </p> -->
                     </div>
 
                     <!-- ── LOYALTY REWARDS BANNER ── -->
