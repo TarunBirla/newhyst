@@ -11,9 +11,6 @@ use Illuminate\Support\Str;
 
 class WorldpayService
 {
-    /**
-     * Get Authentication URL based on environment config
-     */
     protected function getAuthUrl(): string
     {
         return config('services.worldpay.auth_url', 'https://sandbox.auth.paymentsapi.io');
