@@ -1180,312 +1180,16 @@ Route::get('/storage-link', function () {
     return 'Storage Link Created Successfully';
 });
 
-Route::get('/setup-app-key/{token}', function (Request $request, string $token) {
-    $expectedToken = 'hyst-key-setup-2026';
-    if (!hash_equals($expectedToken, $token)) {
-        abort(403, 'Unauthorized');
-    }
-
-    $envPath     = base_path('.env');
-    $examplePath = base_path('.env.example');
-    $envCreated  = false;
-
-    if (!file_exists($envPath)) {
-        if (file_exists($examplePath)) {
-            copy($examplePath, $envPath);
-            $envCreated = true;
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => '.env file not found at ' . $envPath,
-            ], 500);
-        }
-    }
-
-    $envContent = file_get_contents($envPath);
-    if ($envContent === false) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Unable to read .env file (check file permissions).',
-        ], 500);
-    }
-
-    preg_match('/^APP_KEY=(.*)$/m', $envContent, $matches);
-    $currentKey = trim($matches[1] ?? '', " \t\n\r\0\x0B\"'");
-
-    $generated = false;
-    $force     = $request->boolean('force');
-
-    if ($currentKey === '' || $force) {
-        $newKey = 'base64:' . base64_encode(random_bytes(32));
-
-        if (preg_match('/^APP_KEY=.*$/m', $envContent)) {
-            $envContent = preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=' . $newKey, $envContent);
-        } else {
-            $envContent = rtrim($envContent) . PHP_EOL . 'APP_KEY=' . $newKey . PHP_EOL;
-        }
-
-        if (file_put_contents($envPath, $envContent) === false) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unable to write APP_KEY to .env (check file permissions).',
-            ], 500);
-        }
-
-        $currentKey = $newKey;
-        $generated  = true;
-    }
-
-    // Remove stale bootstrap cache files directly (avoids hanging config:cache inside LiteSpeed HTTP)
-    $clearedCaches = [];
-    foreach (glob(base_path('bootstrap/cache/*.php')) ?: [] as $cacheFile) {
-        $base = basename($cacheFile);
-        if (in_array($base, ['config.php', 'events.php'], true) || str_starts_with($base, 'routes-')) {
-            if (@unlink($cacheFile)) {
-                $clearedCaches[] = $base;
-            }
-        }
-    }
-
-    if (function_exists('opcache_reset')) {
-        @opcache_reset();
-    }
-
-    $preview = strlen($currentKey) > 16
-        ? substr($currentKey, 0, 12) . '...' . substr($currentKey, -4)
-        : '(set)';
-
-    return response()->json([
-        'success'        => $currentKey !== '',
-        'env_exists'     => file_exists($envPath),
-        'env_created'    => $envCreated,
-        'app_key_action' => $generated ? 'generated' : 'already_set',
-        'app_key_preview'=> $preview,
-        'cleared_caches' => $clearedCaches,
-        'note'           => 'Config cache cleared cleanly; Laravel will now read APP_KEY directly from .env.',
-    ]);
-})->withoutMiddleware([
-    \App\Http\Middleware\ActivityLoggerMiddleware::class,
-    \App\Http\Middleware\EncryptCookies::class,
-    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-    \Illuminate\Session\Middleware\StartSession::class,
-    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-    \App\Http\Middleware\VerifyCsrfToken::class,
-]);
-
-Route::get('/fix-worldpay-autoload/{token}', function (string $token) {
+Route::get('/server-fix/{token}', function (Request $request, string $token) {
     $expectedToken = 'hyst-fix-2026';
     if (!hash_equals($expectedToken, $token)) {
         abort(403, 'Unauthorized');
     }
 
+    $repoDir      = base_path();
     $servicesDir  = app_path('Services');
     $worldpayPath = $servicesDir . DIRECTORY_SEPARATOR . 'WorldpayService.php';
     $copyPath     = $servicesDir . DIRECTORY_SEPARATOR . 'WorldpayService copy.php';
-
-    $report = [
-        'worldpay_file_path'      => $worldpayPath,
-        'worldpay_file_exists'    => file_exists($worldpayPath),
-        'worldpay_file_readable'  => is_readable($worldpayPath),
-        'duplicate_copy_handled'  => false,
-        'composer_dump_ran'       => false,
-        'composer_dump_exit'      => null,
-        'autoload_files_patched'  => [],
-        'cleared_caches'          => [],
-        'class_exists_after'      => false,
-        'controller_resolvable'   => false,
-        'error'                   => null,
-    ];
-
-    // 1. Neutralize duplicate "WorldpayService copy.php" if it exists (prevents Composer classmap ambiguity)
-    if (file_exists($worldpayPath) && file_exists($copyPath)) {
-        $bakPath = $servicesDir . DIRECTORY_SEPARATOR . 'WorldpayService.copy.bak';
-        if (@rename($copyPath, $bakPath)) {
-            $report['duplicate_copy_handled'] = 'renamed_to_bak';
-        }
-    }
-
-    // 2. Load WorldpayService.php directly once if present & check PSR-4 files
-    if (!file_exists($worldpayPath)) {
-        $report['services_listing'] = is_dir($servicesDir) ? array_values(array_diff(scandir($servicesDir) ?: [], ['.', '..'])) : [];
-        $report['error'] = 'app/Services/WorldpayService.php server par missing hai. Pehle git pull ya WorldpayService.php upload karein.';
-        return response()->json(['success' => false] + $report, 500);
-    }
-
-    // 3. Try running composer dump-autoload -o with a strict short timeout (never hang LiteSpeed)
-    if (function_exists('proc_open')) {
-        $composerBins = ['composer', '/usr/local/bin/composer', '/usr/bin/composer', base_path('composer.phar')];
-        foreach ($composerBins as $bin) {
-            if (str_starts_with($bin, '/') && !file_exists($bin)) {
-                continue;
-            }
-            $cmd = ($bin === base_path('composer.phar') ? PHP_BINARY . ' ' : '') . escapeshellarg($bin) . ' dump-autoload -o --no-interaction 2>&1';
-            if ($bin === 'composer') {
-                $cmd = 'composer dump-autoload -o --no-interaction 2>&1';
-            }
-            $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
-            $proc = @proc_open($cmd, $descriptors, $pipes, base_path());
-            if (is_resource($proc)) {
-                @fclose($pipes[0]);
-                @stream_set_blocking($pipes[1], false);
-                $output = '';
-                $deadline = microtime(true) + 8.0;
-                $finished = false;
-                while (microtime(true) < $deadline) {
-                    $status = proc_get_status($proc);
-                    $chunk = stream_get_contents($pipes[1]);
-                    if ($chunk !== false && $chunk !== '') {
-                        $output .= $chunk;
-                    }
-                    if (!$status['running']) {
-                        $finished = true;
-                        $report['composer_dump_exit'] = $status['exitcode'];
-                        break;
-                    }
-                    usleep(100000);
-                }
-                if (!$finished) {
-                    @proc_terminate($proc);
-                    $report['composer_dump_exit'] = 'timeout';
-                }
-                @fclose($pipes[1]);
-                @fclose($pipes[2]);
-                @proc_close($proc);
-                $report['composer_dump_ran'] = true;
-                $report['composer_dump_output'] = trim(substr($output, 0, 500));
-                if ($report['composer_dump_exit'] === 0) {
-                    break;
-                }
-            }
-        }
-    }
-
-    // 4. Pure-PHP fallback: repair Composer autoload_classmap.php & autoload_static.php if WorldpayService missing or pointing to copy
-    $classmapFile = base_path('vendor/composer/autoload_classmap.php');
-    if (file_exists($classmapFile) && is_writable($classmapFile)) {
-        $cm = file_get_contents($classmapFile);
-        if ($cm !== false) {
-            $needPatch = (strpos($cm, "'App\\\\Services\\\\WorldpayService'") === false) || (strpos($cm, 'WorldpayService copy.php') !== false);
-            if ($needPatch) {
-                $cm = preg_replace(
-                    "/\s*'App\\\\\\\\Services\\\\\\\\WorldpayService'\s*=>\s*\\\$baseDir\s*\.\s*'[^']*',/",
-                    '',
-                    $cm
-                );
-                $entry = "\n    'App\\\\Services\\\\WorldpayService' => \$baseDir . '/app/Services/WorldpayService.php',";
-                $cmPatched = preg_replace_callback('/return\s+array\s*\(/', fn ($m) => $m[0] . $entry, $cm, 1);
-                if ($cmPatched !== null && @file_put_contents($classmapFile, $cmPatched) !== false) {
-                    $report['autoload_files_patched'][] = 'autoload_classmap.php';
-                }
-            }
-        }
-    }
-
-    $staticFile = base_path('vendor/composer/autoload_static.php');
-    if (file_exists($staticFile) && is_writable($staticFile)) {
-        $st = file_get_contents($staticFile);
-        if ($st !== false) {
-            $needPatch = (strpos($st, "'App\\\\Services\\\\WorldpayService'") === false) || (strpos($st, 'WorldpayService copy.php') !== false);
-            if ($needPatch) {
-                $st = preg_replace(
-                    "/\s*'App\\\\\\\\Services\\\\\\\\WorldpayService'\s*=>\s*__DIR__\s*\.\s*'[^']*'\s*\.\s*'[^']*',/",
-                    '',
-                    $st
-                );
-                $entry = "\n        'App\\\\Services\\\\WorldpayService' => __DIR__ . '/../..' . '/app/Services/WorldpayService.php',";
-                $stPatched = preg_replace_callback('/public\s+static\s+\$classMap\s*=\s*array\s*\(/', fn ($m) => $m[0] . $entry, $st, 1);
-                if ($stPatched !== null && @file_put_contents($staticFile, $stPatched) !== false) {
-                    $report['autoload_files_patched'][] = 'autoload_static.php';
-                }
-            }
-        }
-    }
-
-    // 5. Clear stale bootstrap caches & OPcache cleanly
-    foreach (glob(base_path('bootstrap/cache/*.php')) ?: [] as $cacheFile) {
-        $base = basename($cacheFile);
-        if (in_array($base, ['config.php', 'events.php'], true) || str_starts_with($base, 'routes-')) {
-            if (@unlink($cacheFile)) {
-                $report['cleared_caches'][] = $base;
-            }
-        }
-    }
-
-    if (function_exists('opcache_invalidate')) {
-        @opcache_invalidate($worldpayPath, true);
-        if (file_exists($classmapFile)) @opcache_invalidate($classmapFile, true);
-        if (file_exists($staticFile)) @opcache_invalidate($staticFile, true);
-    }
-    if (function_exists('opcache_reset')) {
-        @opcache_reset();
-    }
-
-    // 6. Deep inspection + verify autoload & direct require
-    clearstatcache(true, $worldpayPath);
-    $rawContent = (string) @file_get_contents($worldpayPath);
-    $report['worldpay_filesize'] = @filesize($worldpayPath);
-    $report['worldpay_mtime']    = file_exists($worldpayPath) ? @date('Y-m-d H:i:s', (int) @filemtime($worldpayPath)) : null;
-    $report['worldpay_perms']    = file_exists($worldpayPath) ? substr(sprintf('%o', @fileperms($worldpayPath)), -4) : null;
-    $report['worldpay_text']     = substr(preg_replace('/[\r\n\t]+/', ' ', $rawContent), 0, 500);
-    $report['static_writable'] = file_exists($staticFile) ? is_writable($staticFile) : null;
-    if (file_exists($staticFile)) {
-        $stRaw = @file_get_contents($staticFile) ?: '';
-        if (preg_match("/'App\\\\\\\\Services\\\\\\\\WorldpayService'\s*=>\s*([^,\n]+)/", $stRaw, $stm)) {
-            $report['static_target'] = trim($stm[1]);
-        } else {
-            $report['static_target'] = 'NOT_FOUND_IN_STATIC';
-        }
-    }
-
-    $mapOnDisk = file_exists($classmapFile) ? (@include $classmapFile) : null;
-    $report['classmap_target'] = is_array($mapOnDisk) ? ($mapOnDisk[\App\Services\WorldpayService::class] ?? null) : null;
-
-    try {
-        if (file_exists(base_path('vendor/autoload.php'))) {
-            $loader = include base_path('vendor/autoload.php');
-            if ($loader instanceof \Composer\Autoload\ClassLoader) {
-                $report['loader_find_file_before'] = $loader->findFile(\App\Services\WorldpayService::class);
-                $loader->addClassMap([\App\Services\WorldpayService::class => $worldpayPath]);
-                $report['loader_find_file_after'] = $loader->findFile(\App\Services\WorldpayService::class);
-            }
-        }
-        $report['class_exists_via_autoload'] = class_exists(\App\Services\WorldpayService::class);
-        if (!$report['class_exists_via_autoload']) {
-            include_once $worldpayPath;
-        }
-        $report['class_exists_after'] = class_exists(\App\Services\WorldpayService::class, false);
-        if ($report['class_exists_after']) {
-            app()->make(\App\Services\WorldpayService::class);
-            app()->make(\App\Http\Controllers\Front\OrderController::class);
-            $report['controller_resolvable'] = true;
-        }
-    } catch (\Throwable $e) {
-        $report['error'] = $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
-    }
-
-    $ok = ($report['class_exists_via_autoload'] ?? false)
-        && $report['controller_resolvable'];
-
-    return response()->json([
-        'success' => $ok,
-    ] + $report, $ok ? 200 : 500);
-})->withoutMiddleware([
-    \App\Http\Middleware\ActivityLoggerMiddleware::class,
-    \App\Http\Middleware\EncryptCookies::class,
-    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-    \Illuminate\Session\Middleware\StartSession::class,
-    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-    \App\Http\Middleware\VerifyCsrfToken::class,
-]);
-
-Route::get('/run-git-restore/{token}', function (string $token) {
-    $expectedToken = 'hyst-fix-2026';
-    if (!hash_equals($expectedToken, $token)) {
-        abort(403, 'Unauthorized');
-    }
-
-    $repoDir = base_path();
-    $worldpayPath = app_path('Services/WorldpayService.php');
 
     $runCmd = function (string $cmd, float $timeoutSec = 12.0) use ($repoDir): array {
         if (!function_exists('proc_open')) {
@@ -1522,40 +1226,137 @@ Route::get('/run-git-restore/{token}', function (string $token) {
         @fclose($pipes[1]);
         @fclose($pipes[2]);
         @proc_close($proc);
-        return ['exit' => $exit, 'output' => trim($out)];
+        return ['exit' => $exit, 'output' => trim(substr($out, 0, 800))];
     };
 
+    $report = [
+        'app_key_status'         => null,
+        'git_restore'            => null,
+        'git_pull'               => null,
+        'duplicate_copy_handled' => false,
+        'composer_dump'          => null,
+        'autoload_patched'       => [],
+        'artisan_commands'       => [],
+        'cleared_caches'         => [],
+        'worldpay_filesize'      => null,
+        'worldpay_text'          => null,
+        'class_exists_after'     => false,
+        'controller_resolvable'  => false,
+        'error'                  => null,
+    ];
+
+    // 1. Ensure .env + APP_KEY
+    $envPath = base_path('.env');
+    $examplePath = base_path('.env.example');
+    if (!file_exists($envPath) && file_exists($examplePath)) {
+        @copy($examplePath, $envPath);
+    }
+    if (file_exists($envPath)) {
+        $envContent = @file_get_contents($envPath);
+        if ($envContent !== false) {
+            preg_match('/^APP_KEY=(.*)$/m', $envContent, $matches);
+            $currentKey = trim($matches[1] ?? '', " \t\n\r\0\x0B\"'");
+            if ($currentKey === '' || $request->boolean('force_key')) {
+                $newKey = 'base64:' . base64_encode(random_bytes(32));
+                $envContent = preg_match('/^APP_KEY=.*$/m', $envContent)
+                    ? preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=' . $newKey, $envContent)
+                    : rtrim($envContent) . PHP_EOL . 'APP_KEY=' . $newKey . PHP_EOL;
+                @file_put_contents($envPath, $envContent);
+                $report['app_key_status'] = 'generated';
+            } else {
+                $report['app_key_status'] = 'already_set';
+            }
+        }
+    } else {
+        $report['app_key_status'] = 'env_missing';
+    }
+
+    // 2. Git checkout WorldpayService.php & git pull (if git binary exists)
     $gitBin = null;
     foreach (['/usr/bin/git', '/usr/local/bin/git', '/usr/local/cpanel/3rdparty/bin/git', 'git'] as $candidate) {
-        if (str_starts_with($candidate, '/') && !is_executable($candidate)) {
-            continue;
-        }
+        if (str_starts_with($candidate, '/') && !@is_executable($candidate)) continue;
         $probe = $runCmd(($candidate === 'git' ? 'git' : escapeshellarg($candidate)) . ' --version', 4.0);
         if ($probe['exit'] === 0) {
             $gitBin = ($candidate === 'git') ? 'git' : escapeshellarg($candidate);
             break;
         }
     }
-
-    if (!$gitBin) {
-        return response()->json([
-            'success' => false,
-            'error'   => 'git binary not found or proc_open unavailable on server.',
-            'worldpay_filesize' => @filesize($worldpayPath),
-        ], 500);
+    if ($gitBin && is_dir(base_path('.git'))) {
+        $report['git_restore'] = $runCmd($gitBin . ' checkout -- app/Services/WorldpayService.php 2>&1', 10.0);
+        $report['git_pull']    = $runCmd($gitBin . ' pull 2>&1', 15.0);
     }
 
-    $checkoutRes = $runCmd($gitBin . ' checkout -- app/Services/WorldpayService.php 2>&1', 10.0);
-    $pullRes     = $runCmd($gitBin . ' pull 2>&1', 15.0);
+    // 3. Neutralize duplicate WorldpayService copy.php if present
+    if (file_exists($worldpayPath) && file_exists($copyPath)) {
+        if (@rename($copyPath, $servicesDir . DIRECTORY_SEPARATOR . 'WorldpayService.copy.bak')) {
+            $report['duplicate_copy_handled'] = 'renamed_to_bak';
+        }
+    }
 
-    $clearedCaches = [];
+    // 4. Composer dump-autoload -o (if available) + pure-PHP autoload repair
+    foreach (['composer', '/usr/local/bin/composer', '/usr/bin/composer'] as $cBin) {
+        if (str_starts_with($cBin, '/') && !file_exists($cBin)) continue;
+        $res = $runCmd(($cBin === 'composer' ? 'composer' : escapeshellarg($cBin)) . ' dump-autoload -o --no-interaction 2>&1', 10.0);
+        $report['composer_dump'] = $res;
+        if ($res['exit'] === 0) break;
+    }
+
+    $classmapFile = base_path('vendor/composer/autoload_classmap.php');
+    if (file_exists($classmapFile) && is_writable($classmapFile)) {
+        $cm = file_get_contents($classmapFile);
+        if ($cm !== false && ((strpos($cm, "'App\\\\Services\\\\WorldpayService'") === false) || (strpos($cm, 'WorldpayService copy.php') !== false))) {
+            $cm = preg_replace("/\s*'App\\\\\\\\Services\\\\\\\\WorldpayService'\s*=>\s*\\\$baseDir\s*\.\s*'[^']*',/", '', $cm);
+            $entry = "\n    'App\\\\Services\\\\WorldpayService' => \$baseDir . '/app/Services/WorldpayService.php',";
+            $cmPatched = preg_replace_callback('/return\s+array\s*\(/', fn ($m) => $m[0] . $entry, $cm, 1);
+            if ($cmPatched !== null && @file_put_contents($classmapFile, $cmPatched) !== false) {
+                $report['autoload_patched'][] = 'autoload_classmap.php';
+            }
+        }
+    }
+
+    $staticFile = base_path('vendor/composer/autoload_static.php');
+    if (file_exists($staticFile) && is_writable($staticFile)) {
+        $st = file_get_contents($staticFile);
+        if ($st !== false && ((strpos($st, "'App\\\\Services\\\\WorldpayService'") === false) || (strpos($st, 'WorldpayService copy.php') !== false))) {
+            $st = preg_replace("/\s*'App\\\\\\\\Services\\\\\\\\WorldpayService'\s*=>\s*__DIR__\s*\.\s*'[^']*'\s*\.\s*'[^']*',/", '', $st);
+            $entry = "\n        'App\\\\Services\\\\WorldpayService' => __DIR__ . '/../..' . '/app/Services/WorldpayService.php',";
+            $stPatched = preg_replace_callback('/public\s+static\s+\$classMap\s*=\s*array\s*\(/', fn ($m) => $m[0] . $entry, $st, 1);
+            if ($stPatched !== null && @file_put_contents($staticFile, $stPatched) !== false) {
+                $report['autoload_patched'][] = 'autoload_static.php';
+            }
+        }
+    }
+
+    // 5. Clear stale bootstrap/compiled caches (pure PHP first so nothing hangs)
     foreach (glob(base_path('bootstrap/cache/*.php')) ?: [] as $cacheFile) {
         $base = basename($cacheFile);
         if (in_array($base, ['config.php', 'events.php'], true) || str_starts_with($base, 'routes-')) {
             if (@unlink($cacheFile)) {
-                $clearedCaches[] = $base;
+                $report['cleared_caches'][] = $base;
             }
         }
+    }
+    foreach (glob(storage_path('framework/views/*.php')) ?: [] as $viewCache) {
+        @unlink($viewCache);
+    }
+
+    // 6. Run php artisan optimize:clear + config:cache + view:cache using CLI php (skipping lsphp)
+    $phpCli = null;
+    foreach (['/opt/cpanel/ea-php83/root/usr/bin/php', '/opt/alt/php83/usr/bin/php', '/usr/local/bin/php', '/usr/bin/php', 'php'] as $pBin) {
+        if (str_starts_with($pBin, '/') && !@is_executable($pBin)) continue;
+        $v = $runCmd(($pBin === 'php' ? 'php' : escapeshellarg($pBin)) . ' -v 2>&1', 4.0);
+        if ($v['exit'] === 0 && stripos($v['output'], 'cli') !== false) {
+            $phpCli = ($pBin === 'php') ? 'php' : escapeshellarg($pBin);
+            break;
+        }
+    }
+    if ($phpCli) {
+        $report['php_cli'] = $phpCli;
+        foreach (['optimize:clear', 'config:cache', 'view:cache'] as $artCmd) {
+            $report['artisan_commands'][$artCmd] = $runCmd($phpCli . ' artisan ' . $artCmd . ' --no-interaction 2>&1', 12.0);
+        }
+    } else {
+        $report['artisan_commands']['note'] = 'PHP CLI binary not found; bootstrap/view caches cleared directly via PHP.';
     }
 
     if (function_exists('opcache_invalidate') && file_exists($worldpayPath)) {
@@ -1565,37 +1366,37 @@ Route::get('/run-git-restore/{token}', function (string $token) {
         @opcache_reset();
     }
 
-    $classExists = false;
-    $controllerOk = false;
-    $verifyErr = null;
+    // 7. Final verification + inspection
+    clearstatcache(true, $worldpayPath);
+    $rawContent = (string) @file_get_contents($worldpayPath);
+    $report['worldpay_filesize'] = file_exists($worldpayPath) ? @filesize($worldpayPath) : 0;
+    $report['worldpay_text']     = substr(preg_replace('/[^\x20-\x7E]/', ' ', $rawContent), 0, 400);
+
     try {
+        if (file_exists(base_path('vendor/autoload.php'))) {
+            $loader = include base_path('vendor/autoload.php');
+            if ($loader instanceof \Composer\Autoload\ClassLoader && file_exists($worldpayPath)) {
+                $loader->addClassMap([\App\Services\WorldpayService::class => $worldpayPath]);
+            }
+        }
         if (!class_exists(\App\Services\WorldpayService::class) && file_exists($worldpayPath)) {
             include_once $worldpayPath;
         }
-        $classExists = class_exists(\App\Services\WorldpayService::class, false);
-        if ($classExists) {
+        $report['class_exists_after'] = class_exists(\App\Services\WorldpayService::class, false);
+        if ($report['class_exists_after']) {
             app()->make(\App\Services\WorldpayService::class);
             app()->make(\App\Http\Controllers\Front\OrderController::class);
-            $controllerOk = true;
+            $report['controller_resolvable'] = true;
         }
     } catch (\Throwable $e) {
-        $verifyErr = $e->getMessage();
+        $report['error'] = $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
     }
 
-    $ok = $classExists && $controllerOk;
+    $ok = $report['class_exists_after'] && $report['controller_resolvable'];
 
     return response()->json([
-        'success'               => $ok,
-        'git_bin'               => $gitBin,
-        'git_dir_exists'        => is_dir(base_path('.git')),
-        'checkout_result'       => $checkoutRes,
-        'pull_result'           => $pullRes,
-        'cleared_caches'        => $clearedCaches,
-        'worldpay_filesize'     => @filesize($worldpayPath),
-        'class_exists_after'    => $classExists,
-        'controller_resolvable' => $controllerOk,
-        'error'                 => $verifyErr,
-    ], $ok ? 200 : 500);
+        'success' => $ok,
+    ] + $report, $ok ? 200 : 500);
 })->withoutMiddleware([
     \App\Http\Middleware\ActivityLoggerMiddleware::class,
     \App\Http\Middleware\EncryptCookies::class,
