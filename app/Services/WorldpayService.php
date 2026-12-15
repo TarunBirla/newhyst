@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Restaurant;
 use App\Models\WorldpayPaymentLog;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -80,6 +81,73 @@ class WorldpayService
     }
 
     /**
+     * Send Worldpay HTTP API request with unified audit logging and error handling.
+     */
+    protected function sendRequest(
+        string $method,
+        string $url,
+        array $headers,
+        ?array $payload,
+        array $logMeta,
+        string $connectionErrPrefix,
+        string $httpErrLogLabel,
+        string $httpErrMsgPrefix,
+        string $auditErrPrefix,
+        bool $requireExact200 = false
+    ): string {
+        $startTime = microtime(true);
+        $logHeaders = [];
+        foreach ($headers as $key => $value) {
+            $logHeaders[] = "{$key}: {$value}";
+        }
+
+        try {
+            $client = Http::withHeaders($headers)->timeout(30);
+            $response = strtoupper($method) === 'GET'
+                ? $client->get($url)
+                : $client->asJson()->post($url, $payload ?? []);
+        } catch (\Throwable $e) {
+            $executionTimeMs = (int) round((microtime(true) - $startTime) * 1000);
+
+            $this->recordLog(array_merge($logMeta, [
+                'endpoint_url'      => $url,
+                'http_method'       => strtoupper($method),
+                'http_status_code'  => 0,
+                'request_headers'   => $logHeaders,
+                'request_payload'   => $payload,
+                'response_payload'  => null,
+                'error_message'     => 'HTTP Error: ' . $e->getMessage(),
+                'execution_time_ms' => $executionTimeMs,
+            ]));
+
+            throw new \Exception($connectionErrPrefix . ': ' . $e->getMessage());
+        }
+
+        $status = $response->status();
+        $body = $response->body();
+        $executionTimeMs = (int) round((microtime(true) - $startTime) * 1000);
+        $failed = $requireExact200 ? ($status !== 200) : ($status < 200 || $status >= 300);
+
+        $this->recordLog(array_merge($logMeta, [
+            'endpoint_url'      => $url,
+            'http_method'       => strtoupper($method),
+            'http_status_code'  => $status,
+            'request_headers'   => $logHeaders,
+            'request_payload'   => $payload,
+            'response_payload'  => $body,
+            'error_message'     => $failed ? "{$auditErrPrefix} (Status {$status})" : null,
+            'execution_time_ms' => $executionTimeMs,
+        ]));
+
+        if ($failed) {
+            Log::error($httpErrLogLabel, ['status' => $status, 'response' => $body]);
+            throw new \Exception("{$httpErrMsgPrefix} (Status {$status}): " . $body);
+        }
+
+        return $body;
+    }
+
+    /**
      * Login to Worldpay & cache token for 3500 seconds (~1 hour)
      * If $restaurant is provided and has credentials, authenticates with restaurant credentials.
      * Otherwise, authenticates using HYST Platform master credentials from config/services.php (.env).
@@ -91,11 +159,10 @@ class WorldpayService
 
         return Cache::remember($cacheKey, 3500, function () use ($restaurant, $isPlatform) {
             $authUrl = $this->getAuthUrl() . '/login';
-            $startTime = microtime(true);
 
             $headers = [
-                'Content-Type: application/json',
-                'Accept: application/json',
+                'Content-Type' => 'application/json',
+                'Accept'       => 'application/json',
             ];
 
             $username = $isPlatform
@@ -118,59 +185,21 @@ class WorldpayService
                 'Password' => $password,
             ];
 
-            $curl = curl_init();
-
-            curl_setopt_array($curl, [
-                CURLOPT_URL => $authUrl,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_POST => true,
-                CURLOPT_POSTFIELDS => json_encode($payload),
-                CURLOPT_HTTPHEADER => $headers,
-            ]);
-
-            $response = curl_exec($curl);
-            $executionTimeMs = (int) round((microtime(true) - $startTime) * 1000);
-
-            if (curl_errno($curl)) {
-                $error = curl_error($curl);
-                curl_close($curl);
-
-                $this->recordLog([
-                    'restaurant_id'     => $restaurant?->id ?? null,
-                    'action'            => 'LOGIN',
-                    'endpoint_url'      => $authUrl,
-                    'http_method'       => 'POST',
-                    'http_status_code'  => 0,
-                    'request_headers'   => $headers,
-                    'request_payload'   => $payload,
-                    'response_payload'  => null,
-                    'error_message'     => 'cURL Error: ' . $error,
-                    'execution_time_ms' => $executionTimeMs,
-                ]);
-
-                throw new \Exception("Worldpay Auth Connection Error: " . $error);
-            }
-
-            $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-            curl_close($curl);
-
-            $this->recordLog([
-                'restaurant_id'     => $restaurant?->id ?? null,
-                'action'            => 'LOGIN',
-                'endpoint_url'      => $authUrl,
-                'http_method'       => 'POST',
-                'http_status_code'  => $status,
-                'request_headers'   => $headers,
-                'request_payload'   => $payload,
-                'response_payload'  => $response,
-                'error_message'     => ($status !== 200) ? "Authentication Failed (Status {$status})" : null,
-                'execution_time_ms' => $executionTimeMs,
-            ]);
-
-            if ($status !== 200) {
-                Log::error('Worldpay Login Failed', ['status' => $status, 'response' => $response]);
-                throw new \Exception("Worldpay Authentication Failed (Status {$status}): " . $response);
-            }
+            $response = $this->sendRequest(
+                'POST',
+                $authUrl,
+                $headers,
+                $payload,
+                [
+                    'restaurant_id' => $restaurant?->id ?? null,
+                    'action'        => 'LOGIN',
+                ],
+                'Worldpay Auth Connection Error',
+                'Worldpay Login Failed',
+                'Worldpay Authentication Failed',
+                'Authentication Failed',
+                true
+            );
 
             $data = json_decode($response, true);
 
@@ -200,25 +229,21 @@ class WorldpayService
         string $accessToken,
         array $data
     ): array {
-
         $isPlatform = ($restaurant === null || !empty($data['is_platform']));
         $businessId = ($restaurant && !empty($restaurant->worldpay_business_id) && !$isPlatform)
             ? $restaurant->worldpay_business_id
             : config('services.worldpay.platform_business_id', 24785);
 
         $apiUrl = $this->getApiUrl() . "/businesses/{$businessId}/services/tokens/hpp/";
-        $startTime = microtime(true);
 
         $country = !empty($data['country']) ? $data['country'] : 'GB';
         $postcode = !empty($data['postcode']) ? $data['postcode'] : 'SW1A 1AA';
         $suburb = !empty($data['suburb']) ? $data['suburb'] : (!empty($data['city']) ? $data['city'] : 'London');
         $state = !empty($data['state']) ? $data['state'] : 'Greater London';
 
-        // Prepare Disbursements for extra charges (delivery charge, platform fee, service fee, etc.)
         if (!empty($data['disbursements']) && is_array($data['disbursements'])) {
             $disbursements = $data['disbursements'];
         } elseif ($isPlatform) {
-            // For Direct Delivery and platform payments, funds land directly into HYST merchant account
             $disbursements = [];
         } else {
             $isDineIn   = ($data['order_type'] ?? '') === 'dine_in';
@@ -282,7 +307,6 @@ class WorldpayService
                 "Phone" => $data['phone'] ?? '',
                 "Mobile" => $data['phone'] ?? '',
                 "Address" => [
-                    // "Line1" => $data['address'] ?? '1 Main Street',
                     "Line1" => $addressLine1,
                     "Line2" => null,
                     "Suburb" => $suburb,
@@ -300,70 +324,28 @@ class WorldpayService
         Log::info('Worldpay HPP Payload', $payload);
 
         $headers = [
-            'Content-Type: application/json',
-            'Accept: application/json',
-            'Authorization: Bearer ' . $accessToken,
+            'Content-Type'  => 'application/json',
+            'Accept'        => 'application/json',
+            'Authorization' => 'Bearer ' . $accessToken,
         ];
 
-        $curl = curl_init();
-
-        curl_setopt_array($curl, [
-            CURLOPT_URL => $apiUrl,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode($payload),
-            CURLOPT_HTTPHEADER => $headers,
-        ]);
-
-        $response = curl_exec($curl);
-        $executionTimeMs = (int) round((microtime(true) - $startTime) * 1000);
-
-        if (curl_errno($curl)) {
-            $error = curl_error($curl);
-            curl_close($curl);
-
-            $this->recordLog([
-                'restaurant_id'     => $restaurant?->id ?? null,
-                'payment_id'        => $data['payment_id'] ?? null,
-                'order_id'          => $data['order_id'] ?? null,
-                'reference'         => $data['reference'],
-                'action'            => 'GENERATE_HPP',
-                'endpoint_url'      => $apiUrl,
-                'http_method'       => 'POST',
-                'http_status_code'  => 0,
-                'request_headers'   => $headers,
-                'request_payload'   => $payload,
-                'response_payload'  => null,
-                'error_message'     => 'cURL Error: ' . $error,
-                'execution_time_ms' => $executionTimeMs,
-            ]);
-
-            throw new \Exception("Worldpay HPP Error: " . $error);
-        }
-
-        $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-        curl_close($curl);
-
-        $this->recordLog([
-            'restaurant_id'     => $restaurant?->id ?? null,
-            'payment_id'        => $data['payment_id'] ?? null,
-            'order_id'          => $data['order_id'] ?? null,
-            'reference'         => $data['reference'],
-            'action'            => 'GENERATE_HPP',
-            'endpoint_url'      => $apiUrl,
-            'http_method'       => 'POST',
-            'http_status_code'  => $status,
-            'request_headers'   => $headers,
-            'request_payload'   => $payload,
-            'response_payload'  => $response,
-            'error_message'     => ($status < 200 || $status >= 300) ? "HPP Generation Failed (Status {$status})" : null,
-            'execution_time_ms' => $executionTimeMs,
-        ]);
-
-        if ($status < 200 || $status >= 300) {
-            Log::error('Worldpay HPP Generation Failed', ['status' => $status, 'response' => $response]);
-            throw new \Exception("Worldpay HPP Generation Failed (Status {$status}): " . $response);
-        }
+        $response = $this->sendRequest(
+            'POST',
+            $apiUrl,
+            $headers,
+            $payload,
+            [
+                'restaurant_id' => $restaurant?->id ?? null,
+                'payment_id'    => $data['payment_id'] ?? null,
+                'order_id'      => $data['order_id'] ?? null,
+                'reference'     => $data['reference'],
+                'action'        => 'GENERATE_HPP',
+            ],
+            'Worldpay HPP Error',
+            'Worldpay HPP Generation Failed',
+            'Worldpay HPP Generation Failed',
+            'HPP Generation Failed'
+        );
 
         return json_decode($response, true);
     }
@@ -385,71 +367,29 @@ class WorldpayService
             : config('services.worldpay.platform_business_id', 24785);
 
         $apiUrl = $this->getApiUrl() . "/businesses/{$businessId}/services/tokens/{$webPageToken}";
-        $startTime = microtime(true);
 
         $headers = [
-            'Authorization: Bearer ' . $accessToken,
-            'Accept: application/json',
+            'Authorization' => 'Bearer ' . $accessToken,
+            'Accept'        => 'application/json',
         ];
 
-        $curl = curl_init();
-
-        curl_setopt_array($curl, [
-            CURLOPT_URL => $apiUrl,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CUSTOMREQUEST => 'GET',
-            CURLOPT_HTTPHEADER => $headers,
-        ]);
-
-        $response = curl_exec($curl);
-        $executionTimeMs = (int) round((microtime(true) - $startTime) * 1000);
-
-        if (curl_errno($curl)) {
-            $error = curl_error($curl);
-            curl_close($curl);
-
-            $this->recordLog([
-                'restaurant_id'     => $restaurant?->id ?? null,
-                'payment_id'        => $paymentId,
-                'order_id'          => $orderId,
-                'reference'         => $webPageToken,
-                'action'            => 'GET_HPP_STATUS',
-                'endpoint_url'      => $apiUrl,
-                'http_method'       => 'GET',
-                'http_status_code'  => 0,
-                'request_headers'   => $headers,
-                'request_payload'   => null,
-                'response_payload'  => null,
-                'error_message'     => 'cURL Error: ' . $error,
-                'execution_time_ms' => $executionTimeMs,
-            ]);
-
-            throw new \Exception("Worldpay Status Check Error: " . $error);
-        }
-
-        $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-        curl_close($curl);
-
-        $this->recordLog([
-            'restaurant_id'     => $restaurant?->id ?? null,
-            'payment_id'        => $paymentId,
-            'order_id'          => $orderId,
-            'reference'         => $webPageToken,
-            'action'            => 'GET_HPP_STATUS',
-            'endpoint_url'      => $apiUrl,
-            'http_method'       => 'GET',
-            'http_status_code'  => $status,
-            'request_headers'   => $headers,
-            'request_payload'   => null,
-            'response_payload'  => $response,
-            'error_message'     => ($status < 200 || $status >= 300) ? "Status Check Failed (Status {$status})" : null,
-            'execution_time_ms' => $executionTimeMs,
-        ]);
-
-        if ($status < 200 || $status >= 300) {
-            Log::error('Worldpay Status Check Failed', ['status' => $status, 'response' => $response]);
-            throw new \Exception("Worldpay Status Check Failed (Status {$status}): " . $response);
-        }
+        $response = $this->sendRequest(
+            'GET',
+            $apiUrl,
+            $headers,
+            null,
+            [
+                'restaurant_id' => $restaurant?->id ?? null,
+                'payment_id'    => $paymentId,
+                'order_id'      => $orderId,
+                'reference'     => $webPageToken,
+                'action'        => 'GET_HPP_STATUS',
+            ],
+            'Worldpay Status Check Error',
+            'Worldpay Status Check Failed',
+            'Worldpay Status Check Failed',
+            'Status Check Failed'
+        );
 
         return json_decode($response, true);
     }
@@ -463,9 +403,7 @@ class WorldpayService
         string $payerReference,
         array $data
     ): array {
-
         $apiUrl = $this->getApiUrl() . "/businesses/{$restaurant->worldpay_business_id}/payers/{$payerReference}/transactions/card";
-        $startTime = microtime(true);
 
         $payload = [
             "ProcessType" => "COMPLETE",
@@ -486,69 +424,28 @@ class WorldpayService
         ]);
 
         $headers = [
-            'Content-Type: application/json',
-            'Accept: application/json',
-            'Authorization: Bearer ' . $accessToken,
+            'Content-Type'  => 'application/json',
+            'Accept'        => 'application/json',
+            'Authorization' => 'Bearer ' . $accessToken,
         ];
 
-        $curl = curl_init();
-
-        curl_setopt_array($curl, [
-            CURLOPT_URL => $apiUrl,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode($payload),
-            CURLOPT_HTTPHEADER => $headers,
-        ]);
-
-        $response = curl_exec($curl);
-        $executionTimeMs = (int) round((microtime(true) - $startTime) * 1000);
-
-        if (curl_errno($curl)) {
-            $error = curl_error($curl);
-            curl_close($curl);
-
-            $this->recordLog([
-                'restaurant_id'     => $restaurant->id,
-                'payment_id'        => $data['payment_id'] ?? null,
-                'order_id'          => $data['order_id'] ?? null,
-                'reference'         => $data['reference'],
-                'action'            => 'CHARGE_SAVED_CARD',
-                'endpoint_url'      => $apiUrl,
-                'http_method'       => 'POST',
-                'request_headers'   => $headers,
-                'request_payload'   => $payload,
-                'response_payload'  => null,
-                'error_message'     => 'cURL Error: ' . $error,
-                'execution_time_ms' => $executionTimeMs,
-            ]);
-
-            throw new \Exception("Worldpay Saved Card Error: " . $error);
-        }
-
-        $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-        curl_close($curl);
-
-        $this->recordLog([
-            'restaurant_id'     => $restaurant->id,
-            'payment_id'        => $data['payment_id'] ?? null,
-            'order_id'          => $data['order_id'] ?? null,
-            'reference'         => $data['reference'],
-            'action'            => 'CHARGE_SAVED_CARD',
-            'endpoint_url'      => $apiUrl,
-            'http_method'       => 'POST',
-            'http_status_code'  => $status,
-            'request_headers'   => $headers,
-            'request_payload'   => $payload,
-            'response_payload'  => $response,
-            'error_message'     => ($status < 200 || $status >= 300) ? "Saved Card Charge Failed (Status {$status})" : null,
-            'execution_time_ms' => $executionTimeMs,
-        ]);
-
-        if ($status < 200 || $status >= 300) {
-            Log::error('Worldpay Saved Card Charge Failed', ['status' => $status, 'response' => $response]);
-            throw new \Exception("Worldpay Charge Failed (Status {$status}): " . $response);
-        }
+        $response = $this->sendRequest(
+            'POST',
+            $apiUrl,
+            $headers,
+            $payload,
+            [
+                'restaurant_id' => $restaurant->id,
+                'payment_id'    => $data['payment_id'] ?? null,
+                'order_id'      => $data['order_id'] ?? null,
+                'reference'     => $data['reference'],
+                'action'        => 'CHARGE_SAVED_CARD',
+            ],
+            'Worldpay Saved Card Error',
+            'Worldpay Saved Card Charge Failed',
+            'Worldpay Charge Failed',
+            'Saved Card Charge Failed'
+        );
 
         return json_decode($response, true);
     }
@@ -564,7 +461,6 @@ class WorldpayService
         ?int $orderId = null
     ): array {
         $apiUrl = $this->getApiUrl() . "/businesses/{$restaurant->worldpay_business_id}/transactions/saved-card-payments/finalize/{$redirectId}";
-        $startTime = microtime(true);
 
         $payload = [
             "Audit" => [
@@ -574,70 +470,28 @@ class WorldpayService
         ];
 
         $headers = [
-            'Content-Type: application/json',
-            'Accept: application/json',
-            'Authorization: Bearer ' . $accessToken,
+            'Content-Type'  => 'application/json',
+            'Accept'        => 'application/json',
+            'Authorization' => 'Bearer ' . $accessToken,
         ];
 
-        $curl = curl_init();
-
-        curl_setopt_array($curl, [
-            CURLOPT_URL => $apiUrl,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode($payload),
-            CURLOPT_HTTPHEADER => $headers,
-        ]);
-
-        $response = curl_exec($curl);
-        $executionTimeMs = (int) round((microtime(true) - $startTime) * 1000);
-
-        if (curl_errno($curl)) {
-            $error = curl_error($curl);
-            curl_close($curl);
-
-            $this->recordLog([
-                'restaurant_id'     => $restaurant->id,
-                'payment_id'        => $paymentId,
-                'order_id'          => $orderId,
-                'reference'         => $redirectId,
-                'action'            => 'FINALIZE_3D_SECURE',
-                'endpoint_url'      => $apiUrl,
-                'http_method'       => 'POST',
-                'http_status_code'  => 0,
-                'request_headers'   => $headers,
-                'request_payload'   => $payload,
-                'response_payload'  => null,
-                'error_message'     => 'cURL Error: ' . $error,
-                'execution_time_ms' => $executionTimeMs,
-            ]);
-
-            throw new \Exception("Worldpay 3DS Finalize Error: " . $error);
-        }
-
-        $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-        curl_close($curl);
-
-        $this->recordLog([
-            'restaurant_id'     => $restaurant->id,
-            'payment_id'        => $paymentId,
-            'order_id'          => $orderId,
-            'reference'         => $redirectId,
-            'action'            => 'FINALIZE_3D_SECURE',
-            'endpoint_url'      => $apiUrl,
-            'http_method'       => 'POST',
-            'http_status_code'  => $status,
-            'request_headers'   => $headers,
-            'request_payload'   => $payload,
-            'response_payload'  => $response,
-            'error_message'     => ($status < 200 || $status >= 300) ? "3DS Finalize Failed (Status {$status})" : null,
-            'execution_time_ms' => $executionTimeMs,
-        ]);
-
-        if ($status < 200 || $status >= 300) {
-            Log::error('Worldpay 3DS Finalize Failed', ['status' => $status, 'response' => $response]);
-            throw new \Exception("Worldpay 3DS Finalize Failed (Status {$status}): " . $response);
-        }
+        $response = $this->sendRequest(
+            'POST',
+            $apiUrl,
+            $headers,
+            $payload,
+            [
+                'restaurant_id' => $restaurant->id,
+                'payment_id'    => $paymentId,
+                'order_id'      => $orderId,
+                'reference'     => $redirectId,
+                'action'        => 'FINALIZE_3D_SECURE',
+            ],
+            'Worldpay 3DS Finalize Error',
+            'Worldpay 3DS Finalize Failed',
+            'Worldpay 3DS Finalize Failed',
+            '3DS Finalize Failed'
+        );
 
         return json_decode($response, true);
     }
@@ -655,10 +509,8 @@ class WorldpayService
         ?int $paymentId = null,
         ?int $orderId = null
     ): array {
-
         $endpoint = strtolower($paymentType) === 'card' ? 'card-payments' : 'bank-payments';
         $apiUrl = $this->getApiUrl() . "/businesses/{$restaurant->worldpay_business_id}/transactions/{$endpoint}/{$transactionId}/refunds";
-        $startTime = microtime(true);
 
         $refundRef = "REFUND-" . strtoupper(Str::random(10));
 
@@ -673,70 +525,28 @@ class WorldpayService
         ];
 
         $headers = [
-            'Authorization: Bearer ' . $accessToken,
-            'Content-Type: application/json',
-            'Accept: application/json',
+            'Authorization' => 'Bearer ' . $accessToken,
+            'Content-Type'  => 'application/json',
+            'Accept'        => 'application/json',
         ];
 
-        $curl = curl_init();
-
-        curl_setopt_array($curl, [
-            CURLOPT_URL => $apiUrl,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode($payload),
-            CURLOPT_HTTPHEADER => $headers,
-        ]);
-
-        $response = curl_exec($curl);
-        $executionTimeMs = (int) round((microtime(true) - $startTime) * 1000);
-
-        if (curl_errno($curl)) {
-            $error = curl_error($curl);
-            curl_close($curl);
-
-            $this->recordLog([
-                'restaurant_id'     => $restaurant->id,
-                'payment_id'        => $paymentId,
-                'order_id'          => $orderId,
-                'reference'         => $refundRef,
-                'action'            => 'REFUND_PAYMENT',
-                'endpoint_url'      => $apiUrl,
-                'http_method'       => 'POST',
-                'http_status_code'  => 0,
-                'request_headers'   => $headers,
-                'request_payload'   => $payload,
-                'response_payload'  => null,
-                'error_message'     => 'cURL Error: ' . $error,
-                'execution_time_ms' => $executionTimeMs,
-            ]);
-
-            throw new \Exception("Worldpay Refund Error: " . $error);
-        }
-
-        $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-        curl_close($curl);
-
-        $this->recordLog([
-            'restaurant_id'     => $restaurant->id,
-            'payment_id'        => $paymentId,
-            'order_id'          => $orderId,
-            'reference'         => $refundRef,
-            'action'            => 'REFUND_PAYMENT',
-            'endpoint_url'      => $apiUrl,
-            'http_method'       => 'POST',
-            'http_status_code'  => $status,
-            'request_headers'   => $headers,
-            'request_payload'   => $payload,
-            'response_payload'  => $response,
-            'error_message'     => ($status < 200 || $status >= 300) ? "Refund Failed (Status {$status})" : null,
-            'execution_time_ms' => $executionTimeMs,
-        ]);
-
-        if ($status < 200 || $status >= 300) {
-            Log::error('Worldpay Refund Failed', ['status' => $status, 'response' => $response]);
-            throw new \Exception("Worldpay Refund Failed (Status {$status}): " . $response);
-        }
+        $response = $this->sendRequest(
+            'POST',
+            $apiUrl,
+            $headers,
+            $payload,
+            [
+                'restaurant_id' => $restaurant->id,
+                'payment_id'    => $paymentId,
+                'order_id'      => $orderId,
+                'reference'     => $refundRef,
+                'action'        => 'REFUND_PAYMENT',
+            ],
+            'Worldpay Refund Error',
+            'Worldpay Refund Failed',
+            'Worldpay Refund Failed',
+            'Refund Failed'
+        );
 
         return json_decode($response, true);
     }
