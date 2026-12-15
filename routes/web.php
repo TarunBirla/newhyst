@@ -1239,7 +1239,7 @@ Route::get('/server-fix/{token}', function (Request $request, string $token) {
         'artisan_commands'       => [],
         'cleared_caches'         => [],
         'worldpay_filesize'      => null,
-        'worldpay_text'          => null,
+        'worldpay_hex'           => null,
         'class_exists_after'     => false,
         'controller_resolvable'  => false,
         'error'                  => null,
@@ -1370,7 +1370,7 @@ Route::get('/server-fix/{token}', function (Request $request, string $token) {
     clearstatcache(true, $worldpayPath);
     $rawContent = (string) @file_get_contents($worldpayPath);
     $report['worldpay_filesize'] = file_exists($worldpayPath) ? @filesize($worldpayPath) : 0;
-    $report['worldpay_text']     = substr(preg_replace('/[^\x20-\x7E]/', ' ', $rawContent), 0, 400);
+    $report['worldpay_hex']      = substr(bin2hex($rawContent), 0, 800);
 
     try {
         if (file_exists(base_path('vendor/autoload.php'))) {
